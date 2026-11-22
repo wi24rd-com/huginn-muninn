@@ -59,6 +59,10 @@ jobs:
         run: cargo test --locked
 
       - name: UI smoke test
+        # The test waits a fixed number of milliseconds for each screen. A hosted
+        # runner is slower than a developer's Mac, so the waits are tripled here.
+        env:
+          HM_SOV: "3"
         run: npm run test:ui
 
       - name: Signing script test (stubs only, signs nothing)
