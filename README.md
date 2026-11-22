@@ -6,6 +6,7 @@
 
 [![CI](https://github.com/wi24rd-com/huginn-muninn/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wi24rd-com/huginn-muninn/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/wi24rd-com/huginn-muninn?label=release)](https://github.com/wi24rd-com/huginn-muninn/releases/latest)
+[![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwi24rd-com%2Fmimir-wi24rd%2Fdata%2Fbadges%2Fdownloads-huginn-muninn.json)](https://wi24rd-com.github.io/mimir-wi24rd/)
 [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
 ![macOS on Apple silicon](https://img.shields.io/badge/macOS-Apple%20silicon-lightgrey)
 
