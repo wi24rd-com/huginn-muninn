@@ -2120,6 +2120,32 @@ fn aabn_vindue(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+/// Windows: programmets temavalg (Kit 2's `Tema.valg`: "lys" | "moerk" | "system") → vinduets tema. `None` følger
+/// Windows' app-tema. Alt andet end de to faste valg er "system". Ren funktion.
+#[cfg(any(windows, test))]
+fn vindue_tema(valg: &str) -> Option<tauri::Theme> {
+    match valg {
+        "lys" => Some(tauri::Theme::Light),
+        "moerk" => Some(tauri::Theme::Dark),
+        _ => None,
+    }
+}
+
+/// Windows: Windows' egen titellinje følger programmets tema, også når brugeren vælger tema i Indstillinger. Rammen
+/// (ramme.js) udsender `vindue-tema` med valget ved start og ved hvert skift; `set_theme` sætter titellinjen
+/// (DWMWA_USE_IMMERSIVE_DARK_MODE i tao) og webvisningens farveskema. Hændelsen kræver ingen ny rettighed (core:event:default).
+#[cfg(windows)]
+fn vindue_tema_lyt(app: &AppHandle) {
+    use tauri::Listener;
+    let h = app.clone();
+    app.listen("vindue-tema", move |e| {
+        let valg: String = serde_json::from_str(e.payload()).unwrap_or_default();
+        if let Some(v) = h.get_webview_window("main") {
+            let _ = v.set_theme(vindue_tema(&valg));
+        }
+    });
+}
+
 /// Programmenuen (macOS): en visning → hændelsen `visning` til rammen (vinduet åbnes først); Tilbage/Frem → hændelsen
 /// `historik`; tekststørrelsen → hændelsen `tekst`; "Hent nu" → køen. Den globale menuhåndtering får også menulinjeikonets punkter; dem kender
 /// `programmenu::handling` ikke.
@@ -2346,6 +2372,8 @@ pub fn run() {
             app.set_menu(programmenu::byg(app.handle(), sprog)?)?;
             vis_handling(app.handle(), sprog)?;
             notifikation_klik(app.handle())?;
+            #[cfg(windows)]
+            vindue_tema_lyt(app.handle());
             // Ved start: notifikation fra cachen, hvis tallene er friske nok (beslutning 6); ellers efter første runde.
             vurder(app.handle());
             // Er programmet flyttet, peger login- og dagligt-plisten det gamle sted hen: de skrives igen (aldrig under `tauri dev`).
@@ -2451,7 +2479,8 @@ pub fn run() {
         }
         app
     };
-    app.run(|app, ev| match ev {
+    // `app` bruges kun i macOS-grenene herunder; uden for macOS er den ubrugt.
+    app.run(|#[cfg_attr(not(target_os = "macos"), allow(unused_variables))] app, ev| match ev {
         // Det sidste vindue er lukket (rødt kryds, ⌘W): programmet bliver i menulinjen, og Dock-ikonet forsvinder.
         // "Afslut" i menuen (app.exit: code Some) og ⌘Q (RunEvent::Exit) afslutter.
         RunEvent::ExitRequested { code: None, api, .. } => {
@@ -2471,6 +2500,16 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn vinduets_tema_foelger_programmets_valg() {
+        assert_eq!(vindue_tema("lys"), Some(tauri::Theme::Light));
+        assert_eq!(vindue_tema("moerk"), Some(tauri::Theme::Dark));
+        assert_eq!(vindue_tema("system"), None);
+        for ukendt in ["", "dark", "Moerk", "light"] {
+            assert_eq!(vindue_tema(ukendt), None, "{ukendt}");
+        }
+    }
 
     #[test]
     fn navigation_kun_til_appens_egne_sider() {

@@ -27,6 +27,14 @@
   const platform = window.__HM_PLATFORM__ || document.documentElement.getAttribute('data-platform') || '';
   if (platform) document.documentElement.setAttribute('data-platform', platform);
   const mac = platform === 'macos';
+  /* Windows: Windows' egen titellinje følger programmets tema (lys, mørk eller systemets), ved start og ved hvert skift.
+     Rust sætter vinduets tema ud fra hændelsen 'vindue-tema' (lib.rs, vindue_tema_lyt). */
+  const emit = window.__TAURI__ && window.__TAURI__.event && window.__TAURI__.event.emit;
+  if (platform === 'windows' && emit && window.Tema) {
+    const temaTilVindue = () => { Promise.resolve(emit('vindue-tema', window.Tema.valg)).catch(() => { }); };
+    temaTilVindue();
+    document.addEventListener('hm-tema', temaTilVindue);
+  }
 
   /* ── delt tilstand og beskeder ── */
   const tilstand = { sat: false, forbindelser: [], gemte: null, raekker: [], domaener: [], uvalgt: new Set(), koe: null, siden: null, huller: null, visning: null, params: new URLSearchParams(), domaeneValg: 'samlet' };

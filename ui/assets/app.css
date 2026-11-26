@@ -29,6 +29,9 @@
 
 /* ── grundlag ── */
 :root { --hover-bg: var(--surface-raised); --hover-shadow: none; --press-shadow: none; }
+/* Windows: vinduet må være 1080 px bredt (tauri.windows.conf.json), så en 1366×768-skærm ved 125 % (ca. 1093 logiske px)
+   har plads; båndet og alle visninger er målt uden vandret rulning ved 1080 px i alle tre tekststørrelser. macOS beholder 1100. */
+:root[data-platform="windows"] { --vindue-min-bredde: 1080px; }
 [data-platform="windows"] { --hover-bg: transparent; --hover-shadow: inset 0 0 0 100vmax var(--color-overlay-hover); --press-shadow: inset 0 0 0 100vmax var(--color-overlay-pressed); }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -66,6 +69,12 @@ code { font-size: max(.9em, var(--font-size-xs)); } /* aldrig under 12 px, helle
 [data-platform="macos"] .titel { padding-left: var(--titel-trafiklys); }
 /* I fuld skærm skjuler macOS vinduesknapperne: mærket står helt til venstre (ramme.js sætter data-fuldskaerm). */
 [data-platform="macos"][data-fuldskaerm] .titel { padding-left: var(--space-3); }
+/* Windows: vinduet har Windows' egen titellinje (tauri.windows.conf.json), og den viser programmets navn (document.title).
+   Striben beholder mærket og knapperne til højre; navnet og "for Cloudflare®" står ikke to gange. */
+[data-platform="windows"] .titel b, [data-platform="windows"] .titel small { display: none; }
+/* Windows: striben følger programmets tema som Windows' titellinje over den (lys i lyst, mørk i mørkt). Kittets
+   titellinjefarver peger i striben på tema-tokens; stregen forneden skiller den fra båndet. macOS beholder den mørke stribe. */
+[data-platform="windows"] .titel { --rail: var(--bg); --rail-text: var(--text-muted); --rail-strong: var(--text); --rail-active: var(--accent-soft); --accent-on-rail: var(--accent); box-shadow: inset 0 -1px 0 var(--border); }
 /* Skitsens udseende (Jan 2026-11-13): tydelige faner og en fyldt Hent nu.
    KIT-ØNSKE K43: den primære kommando i båndet er fyldt med accent. */
 .cb.pri { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }

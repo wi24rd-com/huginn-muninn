@@ -661,6 +661,53 @@ const MED_SIDEN = { ...MED_TOKEN, hent_nu: { udfald: 'intet_at_hente', faerdige:
   tjek('S build.rs: data_status er med i kommandolisten', /"data_status",/.test(fs.readFileSync(path.join(repo, 'src-tauri', 'build.rs'), 'utf8')));
   tjek('S capabilities: ingen fs, shell, http, opener eller autostart:*', !p.some(x => /^(fs|shell|http|opener|autostart|dialog|clipboard)/.test(x)));
 }
+// ── V-WIN.1 B1: Windows' egen titellinje (tauri.windows.conf.json), NSIS for brugeren, titelstriben og titellinjens tema ──
+{
+  const faelles = JSON.parse(fs.readFileSync(path.join(repo, 'src-tauri', 'tauri.conf.json'), 'utf8'));
+  const win = JSON.parse(fs.readFileSync(path.join(repo, 'src-tauri', 'tauri.windows.conf.json'), 'utf8'));
+  const fv = faelles.app.windows[0], wv = (win.app && win.app.windows || [])[0] || {};
+  /* Arrays erstattes helt ved fletningen (RFC 7396): Windows-filens vindue skal have alle felter selv. */
+  const samme = ['label', 'create', 'title', 'url', 'width', 'height', 'minHeight'];
+  tjek('V-WIN.1 tauri.windows.conf.json: ét vindue med samme label, create: false, titel, url og mål som den fælles; minWidth sat og ikke større', win.app.windows.length === 1 && samme.every(k => wv[k] === fv[k]) && wv.create === false && typeof wv.minWidth === 'number' && wv.minWidth <= fv.minWidth, JSON.stringify(wv));
+  tjek('V-WIN.1 tauri.windows.conf.json: ingen macOS-felter (titleBarStyle, hiddenTitle, trafficLightPosition) og ingen decorations: false', !['titleBarStyle', 'hiddenTitle', 'trafficLightPosition'].some(k => k in wv) && wv.decorations !== false, JSON.stringify(wv));
+  const nsis = ((win.bundle || {}).windows || {}).nsis || {};
+  tjek('V-WIN.1 tauri.windows.conf.json: targets ["nsis"], installMode currentUser, intet sprogvalg (engelsk installer)', JSON.stringify(win.bundle.targets) === '["nsis"]' && nsis.installMode === 'currentUser' && !('languages' in nsis) && !nsis.displayLanguageSelector, JSON.stringify(win.bundle));
+  tjek('V-WIN.1 tauri.conf.json: publisher Wi24rd (CompanyName i exe og NSIS), og macOS-vinduet er uændret', faelles.bundle.publisher === 'Wi24rd' && fv.titleBarStyle === 'Overlay' && fv.hiddenTitle === true && JSON.stringify(fv.trafficLightPosition) === '{"x":13,"y":17}' && JSON.stringify(faelles.bundle.targets) === '["app"]');
+  const appCss = udenKommentarer(ui('assets/app.css')), html = ui('index.html');
+  /* Mindstebredden på Windows: vinduets minWidth og .vindue's --vindue-min-bredde skal følges ad (ellers ruller siden vandret);
+     den fælles :root og dermed macOS beholder 1100. */
+  const minWin = (appCss.match(/:root\[data-platform="windows"\] \{ --vindue-min-bredde: (\d+)px; \}/) || [])[1];
+  tjek('V-WIN.1 mindstebredden på Windows: --vindue-min-bredde under :root[data-platform="windows"] er lig minWidth i tauri.windows.conf.json; :root og macOS har stadig 1100', Number(minWin) === wv.minWidth && /:root \{[^}]*--vindue-min-bredde: 1100px;/.test(appCss) && fv.minWidth === 1100 && (appCss.match(/--vindue-min-bredde:/g) || []).length === 2, `${minWin} / ${wv.minWidth}`);
+  tjek('V-WIN.1 titelstriben: navnet og "for Cloudflare®" er skjult på Windows (de står i Windows\' titellinje) og vist på macOS; mærket og knapperne bliver', /\[data-platform="windows"\] \.titel b, \[data-platform="windows"\] \.titel small \{ display: none; \}/.test(appCss) && !/\[data-platform="macos"\][^{]*\.titel (b|small)[^{]*\{[^}]*display: none/.test(appCss) && !/\.titel (\.hm-mrk|\.hoejre|\.rk)[^{]*\{[^}]*display: none/.test(appCss) && /<b>Wi24rd Huginn and Muninn<\/b><small data-t="under">for Cloudflare®<\/small>/.test(html));
+  /* Tillæg 1, C1: på Windows følger striben programmets tema. Kittets titellinjefarver (--rail …) peger i striben på tema-tokens,
+     og reglen står kun under [data-platform="windows"]; macOS og kittets egen .titel er urørt. */
+  const stribe = (appCss.match(/\[data-platform="windows"\] \.titel \{([^}]*)\}/) || [, ''])[1];
+  const peger = Object.fromEntries([...stribe.matchAll(/(--[a-z-]+): var\((--[a-z-]+)\)/g)].map(m => [m[1], m[2]]));
+  const RAIL = ['--rail', '--rail-text', '--rail-strong', '--rail-active', '--accent-on-rail'];
+  tjek('V-WIN.1 C1 striben følger temaet på Windows: de fem titellinjefarver peger på tema-tokens, uden farvekoder; reglen står kun under [data-platform="windows"]', RAIL.every(n => peger[n] && !peger[n].startsWith('--rail') && peger[n] !== '--accent-on-rail') && !/#[0-9a-f]{3,8}\b|rgba?\(/i.test(stribe) && [...appCss.matchAll(/([^{}]*)\{[^}]*--rail(?:-[a-z]+)?:/g)].every(m => m[1].trim() === '[data-platform="windows"] .titel') && !/--accent-on-rail:/.test(appCss.replace(/\[data-platform="windows"\] \.titel \{[^}]*\}/, '')), JSON.stringify(peger));
+  /* Kontrasten i striben måles på kittets værdier i begge temaer: tekst mindst 4,5:1, mærke og ring mindst 3:1. */
+  const tokCss = ui('assets/kit2/tokens.css');
+  const tok = re => Object.fromEntries([...((tokCss.match(re) || [, ''])[1]).matchAll(/(--[a-z0-9-]+):\s*(#[0-9A-Fa-f]{6});/g)].map(m => [m[1], m[2]]));
+  const lysTok = tok(/:root \{\s*color-scheme: light;([^}]*)\}/), moerkTok = { ...lysTok, ...tok(/:root\[data-tema="moerk"\] \{([^}]*)\}/) };
+  const lumi = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const kontrast = (a, b) => { const [x, y] = [lumi(a), lumi(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const maal = t => { const f = n => t[peger[n]]; return { tekst: kontrast(f('--rail-text'), f('--rail')), hover: kontrast(f('--rail-strong'), f('--rail-active')), fokus: kontrast(f('--rail-strong'), f('--rail')), maerke: kontrast(f('--accent-on-rail'), f('--rail')), ring: kontrast(f('--rail-text'), f('--rail-active')) }; };
+  const km = { lys: maal(lysTok), moerk: maal(moerkTok) };
+  tjek('V-WIN.1 C1 kontrast i striben på Windows (lys og mørk): knappernes tekst og ikoner ≥ 4,5:1, også ved hover og åben; mærke, fokusring og ring ≥ 3:1', Object.values(km).every(m => m.tekst >= 4.5 && m.hover >= 4.5 && m.fokus >= 3 && m.maerke >= 3 && m.ring >= 3), JSON.stringify(km, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v)));
+  /* Rammen melder temavalget til Rust (hændelsen vindue-tema) ved start og ved hvert skift, kun på Windows. */
+  const medEmit = platform => { const sendt = []; const s = side('#overblik', B2(), 'da', platform, null, (w, scripts, koer) => { w.__TAURI__.event.emit = async (navn, data) => { sendt.push([navn, data]); }; scripts.forEach(koer); }); return { s, sendt }; };
+  const pw = medEmit('windows'), pm = medEmit('macos');
+  await sov(30);
+  const start = pw.sendt.slice();
+  pw.s.w.Tema.saet('moerk'); pw.s.w.Tema.saet('lys');
+  tjek('V-WIN.1 titellinjens tema: Windows melder vindue-tema med Kit 2\'s valg ved start og ved hvert skift; macOS melder intet', start.length === 1 && start[0][0] === 'vindue-tema' && start[0][1] === 'system' && JSON.stringify(pw.sendt.slice(1)) === '[["vindue-tema","moerk"],["vindue-tema","lys"]]' && pm.sendt.length === 0, JSON.stringify(pw.sendt) + ' / ' + JSON.stringify(pm.sendt));
+  pw.s.w.close(); pm.s.w.close(); /* de to sider bruges ikke mere: deres ure skal ikke forsinke de tidsafhængige tjek længere nede */
+  const lib = fs.readFileSync(path.join(repo, 'src-tauri', 'src', 'lib.rs'), 'utf8');
+  tjek('V-WIN.1 titellinjens tema i Rust: kun på Windows, lytter på vindue-tema og sætter vinduets tema; ingen ny kommando eller rettighed', /#\[cfg\(windows\)\]\s*fn vindue_tema_lyt/.test(lib) && /#\[cfg\(windows\)\]\s*vindue_tema_lyt\(app\.handle\(\)\);/.test(lib) && /app\.listen\("vindue-tema"/.test(lib) && /set_theme\(vindue_tema\(&valg\)\)/.test(lib) && !/"vindue_tema"/.test(fs.readFileSync(path.join(repo, 'src-tauri', 'build.rs'), 'utf8')) && !cap.permissions.some(x => /set-theme/.test(x)));
+  /* Kit-kopierne må aldrig få ændret linjeskift (kittets README): -text for alt i ui/assets/kit2 undtagen PAKKE.json. */
+  const ga = fs.readFileSync(path.join(repo, '.gitattributes'), 'utf8').split(/\r?\n/).filter(l => l && !l.startsWith('#'));
+  tjek('V-WIN.1 .gitattributes: kit-kopierne er -text (PAKKE.json undtaget), og intet andet er sat', JSON.stringify(ga) === '["ui/assets/kit2/** -text","ui/assets/kit2/PAKKE.json !text"]', JSON.stringify(ga));
+}
 // ── Tokens: Wi24rd UI Kit 2 er eneste kilde (V-KIT2.1 B2e); kontrasten måles på kittets værdier ──
 {
   const rgba = c => { if (c.startsWith('#')) return [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).concat(1); const m = c.match(/rgba?\(([^)]+)\)/)[1].split(',').map(Number); return [m[0], m[1], m[2], m[3] ?? 1]; };
@@ -2541,7 +2588,8 @@ const klik = async (s, e, ms = 40) => { e.dispatchEvent(new s.w.MouseEvent('clic
   const v = landValg(d);
   v.value = 'SE';
   v.dispatchEvent(new w.Event('change', { bubbles: true }));
-  await sov(60);
+  /* V-WIN.1: venter på overskriften (højst 2 s) i stedet for faste 60 ms; på en langsommere maskine (Windows-VM) nåede den ikke. */
+  for (let i = 0; i < 100 && d.getElementById('land-h').textContent !== 'Sverige lige nu'; i++) await sov(20);
   tjek('L båndets vælger gemmer landet, og siden står på det uden kode i adressen', s.kald.some(k => k[0] === 'land_saet' && k[1].kode === 'SE') && !w.location.hash.includes('kode=') && d.getElementById('land-h').textContent === 'Sverige lige nu' && d.getElementById('nav-land').textContent === 'Sverige lige nu' && v.value === 'SE', w.location.hash + ' ' + d.getElementById('land-h').textContent);
 
   const vd = side('#land?kode=DK&fane=verden', LANDV());

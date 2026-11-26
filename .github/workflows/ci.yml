@@ -71,6 +71,56 @@ jobs:
       - name: UI kit copies match the package manifest
         run: npm run kit:tjek
 
+  test-windows:
+    name: Tests (Windows, x64)
+    # The Windows installer is built locally on a Windows 11 machine, never here. This job only compiles the Windows
+    # branches and runs the tests: no secrets, no artifacts, no installer, no signing.
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      # The UI smoke test has fixed waits; HM_SOV=2 doubles them on the slower Windows runner (CONTRIBUTING.md).
+      HM_SOV: 2
+    steps:
+      - name: Keep line endings as in the repository
+        # Git on the runner converts to CRLF by default; test:ui reads Cargo.lock and other files as LF.
+        run: git config --global core.autocrlf false
+
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Tool versions
+        run: |
+          node --version
+          npm --version
+          rustc --version
+          cargo --version
+
+      - name: Install npm packages (lockfile only, no install scripts)
+        run: npm ci --ignore-scripts
+
+      - name: Fetch crates (lockfile only)
+        # test:ui reads a file from tauri-plugin-notification in Cargo's registry.
+        working-directory: src-tauri
+        run: cargo fetch --locked
+
+      - name: Rust tests
+        working-directory: src-tauri
+        run: cargo test --locked
+
+      - name: UI smoke test
+        run: npm run test:ui
+
+      - name: UI kit copies match the package manifest
+        run: npm run kit:tjek
+
   check-linux:
     name: Format and kit check (Linux)
     runs-on: ubuntu-24.04

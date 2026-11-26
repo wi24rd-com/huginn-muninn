@@ -1,0 +1,6 @@
+# Wi24rd UI Kit 2: kopierne i ui/assets/kit2/ skal være byte for byte som pakken (tools/kit2-tjek.mjs sammenligner
+# sha256 for hver fil undtagen PAKKE.json). -text: git ændrer aldrig deres linjeskift, heller ikke med
+# core.autocrlf=true på Windows (kittets README).
+ui/assets/kit2/** -text
+# PAKKE.json skrives af tools/kit2-tjek.mjs --skriv og tjekkes ikke byte for byte; den følger repoets almindelige regel.
+ui/assets/kit2/PAKKE.json !text

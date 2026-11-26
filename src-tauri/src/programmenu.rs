@@ -6,6 +6,8 @@
 //! og "Hent nu" starter køen som menulinjens punkt.
 //! Et menupunkt har kun én genvej: ⌘← / ⌘→ fanger rammen med `keydown`, så de stadig flytter markøren i et tekstfelt.
 //! Windows får ingen programmenu (den ville blive en menubjælke i vinduet); dér fanger rammen genvejene med `keydown`.
+// Genvejene, teksterne og `tekster` bruges kun af `byg` (kun macOS) og af testene; uden for macOS er de ubrugte.
+#![cfg_attr(not(target_os = "macos"), allow(dead_code))]
 use crate::agent::Sprog;
 
 /// Menupunkternes id'er. Andre end menulinjeikonets (`agent::AABN` …), for den globale menuhåndtering får begge slags.
