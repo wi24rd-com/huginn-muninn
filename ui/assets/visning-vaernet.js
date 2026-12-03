@@ -26,6 +26,8 @@
 
   /* ── adressen ── */
   let params = new URLSearchParams(), domaene = '…', omfang = null, vaern = null, stat = { tekst: '', henter: false, advarsel: null };
+  /* Kortets visning (verden, europa eller klode): huskes, mens programmet kører. */
+  let kortVis = 'verden';
   const samlet = () => params.get('samlet') === '1';
   const zone = () => params.get('zone') || '';
   const filtre = () => [...params.keys()].filter(k => FILTRE.includes(k)).map(dim => ({ dim, vaerdi: params.get(dim) }));
@@ -256,26 +258,46 @@
     if (flereLande > 0) legende.append(el('li', { textContent: fmt(T.kortFaaLande, { n: tal(flereLande) }) }));
     if (flereColos > 0) legende.append(el('li', { textContent: fmt(T.kortFaaColos, { n: tal(flereColos) }) }));
     if (d.buer_i_alt > d.buer.length) legende.append(el('li', { textContent: fmt(T.kortBuer, { n: tal(d.buer.length), m: tal(d.buer_i_alt) }) }));
-    const ramme = el('div', { className: 'vg-kortramme' }, V.kort(v, 'verden', opt));
+    /* Kloden (vg-klode.js) er en tredje visning af samme kort med samme mærker og klik. Knappen står kun, hvor WebGL findes, og valget huskes, mens
+       programmet kører, så kortet ikke springer tilbage, når køen tegner Angreb igen. Kan kloden ikke tegnes (eller går tegningen i stykker), forsvinder
+       knappen, og verdenskortet står. */
+    const K = window.hmKlode, valg = [['verden', L.verden], ['europa', L.europa], ...(K && K.kan() ? [['klode', L.klode]] : [])];
+    if (!valg.some(([navn]) => navn === kortVis)) kortVis = 'verden';
+    const ramme = el('div', { className: 'vg-kortramme' });
     ramme.setAttribute('role', 'region');
     ramme.setAttribute('aria-label', fmt(L.kortTitel, { p: periodeTekst() }));
     const midt = () => { if (ramme.scrollWidth > ramme.clientWidth) ramme.scrollLeft = (ramme.scrollWidth - ramme.clientWidth) * 0.5; };
     const zoom = el('div', { className: 'vg-zoom' });
     zoom.setAttribute('role', 'group');
     zoom.setAttribute('aria-label', L.kortH);
-    for (const [navn, tekst] of [['verden', L.verden], ['europa', L.europa]]) {
+    const knapper = new Map(), klodeNote = el('li', { className: 'vg-klode-note', textContent: L.klodeNote });
+    /* Kloden står på sort uanset tema, og forklaringen får Cloudflares datacentre (mint). */
+    const klodeCf = leg('vg-leg-cf', fmt(L.klodeCf, { n: tal(K && K.data() ? Object.keys(K.data().colo).length : 0) }));
+    const tavle = el('div', { className: 'vg-tavle' }, zoom, ramme, legende);
+    const udenKlode = () => { const b = knapper.get('klode'); if (b) b.remove(); knapper.delete('klode'); if (kortVis === 'klode') kortVis = 'verden'; };
+    function vis(navn) {
+      let tegning = navn === 'klode' ? K.klode(v, { ...opt, zoomTekst: [L.klodeInd, L.klodeUd] }, () => { udenKlode(); vis('verden'); }) : null;
+      if (navn === 'klode' && !tegning) { udenKlode(); navn = 'verden'; }
+      if (!tegning) tegning = V.kort(v, navn, opt);
+      kortVis = navn;
+      knapper.forEach((b, n) => b.setAttribute('aria-pressed', String(n === navn)));
+      ramme.classList.toggle('med-klode', navn === 'klode');
+      if (navn === 'klode') { legende.prepend(klodeCf); legende.append(klodeNote); } else { klodeCf.remove(); klodeNote.remove(); } // står kun under kloden
+      tavle.classList.toggle('med-klode', navn === 'klode');
+      if (skala) skala.hidden = navn === 'klode'; // landenes farvetrin står kun på det flade kort
+      ramme.replaceChildren(tegning);
+      midt();
+    }
+    for (const [navn, tekst] of valg) {
       const b = el('button', { type: 'button', textContent: tekst });
       b.dataset.vis = navn;
-      b.setAttribute('aria-pressed', String(navn === 'verden'));
-      b.addEventListener('click', () => {
-        zoom.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-        ramme.replaceChildren(V.kort(v, navn, opt));
-        midt();
-      });
+      b.addEventListener('click', () => vis(navn));
+      knapper.set(navn, b);
       zoom.append(b);
     }
+    vis(kortVis);
     queueMicrotask(midt);
-    return [afsnit('vg-kort', L.kortH, L.kortP, el('div', { className: 'vg-tavle' }, zoom, ramme, legende))];
+    return [afsnit('vg-kort', L.kortH, L.kortP, tavle)];
   }
 
   /* ── søjlerne og tabellen ── */

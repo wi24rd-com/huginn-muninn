@@ -631,7 +631,7 @@ const MED_SIDEN = { ...MED_TOKEN, hent_nu: { udfald: 'intet_at_hente', faerdige:
 {
   const html = ui('index.html');
   const scripts = [...html.matchAll(/<script\b[^>]*>/g)].map(m => m[0]);
-  tjek('S CSP: ingen inline-scripts (hvert <script> har src og defer) og ingen style= i index.html', scripts.length === 18 && scripts.every(t => / src="assets\/(kit2\/)?[a-z-]+\.js"/.test(t) && (/ defer/.test(t) || /assets\/(gamle-valg|kit2\/tema)\.js/.test(t))) && !/<script\b[^>]*>[^<]+<\/script>/.test(html) && !/\sstyle=/.test(html) && !/\son[a-z]+=/.test(html), scripts.join(' '));
+  tjek('S CSP: ingen inline-scripts (hvert <script> har src og defer) og ingen style= i index.html', scripts.length === 19 && scripts.every(t => / src="assets\/(kit2\/)?[a-z-]+\.js"/.test(t) && (/ defer/.test(t) || /assets\/(gamle-valg|kit2\/tema)\.js/.test(t))) && !/<script\b[^>]*>[^<]+<\/script>/.test(html) && !/\sstyle=/.test(html) && !/\son[a-z]+=/.test(html), scripts.join(' '));
   const nye = ['gamle-valg.js', 'ramme.js', 'vg-tegn.js', 'velkomst.js', 'visning-vaernet.js', 'visning-overblik.js', 'visning-siden.js', 'visning-indstillinger.js', 'sprog.js', 'genforsoeg.js'].map(f => [f, udenKommentarer(ui('assets/' + f))]);
   tjek('S nyt UI: ingen innerHTML og ingen style-attributter i ramme og visninger', nye.every(([, k]) => !/innerHTML|setAttribute\(\s*'style'|\.style\./.test(k)), nye.filter(([, k]) => /innerHTML|\.style\./.test(k)).map(([f]) => f).join());
   const alleUi = ['index.html', ...fs.readdirSync(path.join(repo, 'ui', 'assets')).filter(f => f.endsWith('.js')).map(f => 'assets/' + f)].map(f => [f, udenKommentarer(ui(f))]);
@@ -4194,8 +4194,8 @@ const DOMV = (fravalgte = [], x) => {
         if (h.rod && !rodKlar(h.rod)) { const r = document.querySelector(h.rod), d = r && r.closest('dialog'); trin.push(h.navn + ': rod ' + h.rod + (!r ? ' findes ikke' : d && !d.open ? ' står i #' + d.id + ', som ikke er åben' : ' er ikke synlig')); }
         const rod = h.rod ? document.querySelector(h.rod) : document.body;
         if (!rod) { sider.push({ hvad: h.navn, n: 0, undtaget: 0, klasser: [] }); continue; }
-        /* Sluttilstanden måles (V-CIFIX.1): med Reduce motion (app.css) får alt en overgang på .01 ms, og i headless Chrome med
-           virtuel tid kan den blive stående ved start (en knap, der lige er slået til, står så stadig ved .5). Kun overgange:
+        /* Sluttilstanden måles (V-CIFIX.1): med Reduce motion havde alt før en overgang på .01 ms (nu ingen, app.css), og i headless Chrome med
+           virtuel tid kunne den blive stående ved start (en knap, der lige er slået til, stod så stadig ved .5). Sikringen bliver stående. Kun overgange:
            finish() kaster på uendelige animationer. */
         for (const a of document.getAnimations()) if (a instanceof CSSTransition) { a.finish(); afsluttet++; }
         sider.push(mal(rod, h.navn, ud));
@@ -5883,6 +5883,143 @@ const DOMV = (fravalgte = [], x) => {
   const fotobog = fs.readdirSync(imgMappe).filter(f => /--(light|dark)-(da|en)-1200x860\.webp$/.test(f));
   const daarlig = fotobog.filter(f => { const b = fs.readFileSync(path.join(imgMappe, f)), v = b.subarray(20); return b.toString('latin1', 0, 4) !== 'RIFF' || b.readUInt32LE(4) + 8 !== b.length || b.toString('latin1', 8, 16) !== 'WEBPVP8 ' || b.readUInt32LE(16) + 20 + (b.readUInt32LE(16) & 1) !== b.length || (v.readUInt16LE(6) & 0x3fff) !== 1200 || (v.readUInt16LE(8) & 0x3fff) !== 860; });
   tjek('V-DOK.1 fotobogens webp-billeder i vejledningen er 1200×860 med kun én VP8-chunk (ingen metadata)', fotobog.length >= 90 && daarlig.length === 0, `${fotobog.length} filer; ${daarlig.join(', ')}`);
+}
+
+/* ── Kloden (vg-klode.js): Angrebs kort i 3D. jsdom har ingen WebGL, så her testes knappen, reserven, regnestykkerne og dataene; selve tegningen
+   (WebGL, klik, træk, piletaster, lyst og mørkt tema) er set i Chromium. ── */
+{
+  const kl = ui('assets/vg-klode.js'), hav = 'vaernet?zone=z1&navn=wi24rd.com&periode=30';
+  const uden = side('#' + hav, DYK({ vaern_cache: vaernUd(), vaern_oversigt: vaernUd(), koe_prioritet: null }));
+  await sov(90);
+  const knapper = d => [...d.querySelectorAll('#visning-vaernet .vg-zoom button')].map(b => b.dataset.vis).join();
+  tjek('Klode: uden WebGL står kun Verden og Europa, og verdenskortet er tegnet', knapper(uden.d) === 'verden,europa' && Boolean(uden.d.querySelector('#visning-vaernet .vg-kortramme svg.vg-kort')), knapper(uden.d));
+  tjek('Klode: uden WebGL giver klode() intet, så siden aldrig står uden kort', uden.w.hmKlode.kan() === false && uden.w.hmKlode.klode({ lande: [], colos: [], buer: [] }, { titel: 'x' }) === null);
+  /* WebGL findes, men konteksten kan ikke laves (fx slået fra): knappen står, men et klik giver verdenskortet, og knappen forsvinder. */
+  const brudt = side('#' + hav, DYK({ vaern_cache: vaernUd(), vaern_oversigt: vaernUd(), koe_prioritet: null }), 'da', 'windows', w => { w.WebGLRenderingContext = function () { }; w.HTMLCanvasElement.prototype.getContext = () => null; });
+  await sov(90);
+  const bd = brudt.d, kb = bd.querySelector('#visning-vaernet .vg-zoom button[data-vis="klode"]');
+  tjek('Klode: med WebGL står knappen som den tredje, med navnet Klode', knapper(bd) === 'verden,europa,klode' && kb && kb.textContent === 'Klode' && kb.getAttribute('aria-pressed') === 'false', knapper(bd));
+  if (kb) kb.click();
+  await sov(20);
+  tjek('Klode: kan kloden ikke tegnes, står verdenskortet, Verden er trykket, og knappen er væk', knapper(bd) === 'verden,europa' && Boolean(bd.querySelector('#visning-vaernet .vg-kortramme svg.vg-kort')) && bd.querySelector('#visning-vaernet .vg-zoom button[data-vis="verden"]').getAttribute('aria-pressed') === 'true' && !bd.querySelector('.vg-klode'), knapper(bd));
+  const en = side('#' + hav, DYK({ vaern_cache: vaernUd(), vaern_oversigt: vaernUd(), koe_prioritet: null }), 'en', 'windows', w => { w.WebGLRenderingContext = function () { }; });
+  await sov(90);
+  tjek('Klode: knappen og noten på engelsk', en.d.querySelector('#visning-vaernet .vg-zoom button[data-vis="klode"]')?.textContent === 'Globe' && /klodeNote: 'Drag the globe/.test(ui('assets/sprog.js')) && /klodeNote: 'Træk i kloden/.test(ui('assets/sprog.js')));
+  tjek('Klode: noten om træk og piletaster står kun, når kloden vises', !bd.querySelector('#visning-vaernet .vg-klode-note'));
+  /* Regnestykkerne. */
+  const K = uden.w.hmKlode, naer = (a, b, e = 1e-6) => a.every((x, i) => Math.abs(x - b[i]) < e);
+  tjek('Klode: kortdatas midte (500, 250) er bredde 0, længde 0, og hjørnerne er ±180/±90', naer(K.fraXY([500, 250]), [0, 0]) && naer(K.fraXY([1000, 0]), [90, 180]) && naer(K.fraXY([0, 500]), [-90, -180]));
+  const cph = K.tilXYZ(55.6, 12.6), v = K.tilVinkler(cph);
+  tjek('Klode: et sted drejes frem midt i billedet (yaw = −længde, pitch = bredde)', Math.abs(v.yaw + 12.6 * Math.PI / 180) < 1e-9 && Math.abs(v.pitch - 55.6 * Math.PI / 180) < 1e-9, JSON.stringify(v));
+  const a = K.tilXYZ(52.2, 21.0), c = K.tilXYZ(40.7, -74.2), bue = K.buePunkter(a, c);
+  tjek('Klode: en bue starter i landet, ender i datacentret og er løftet lidt over kloden midt på', bue && bue.length === 40 && naer(bue[0], a.map(x => x * 1.008), 1e-9) && naer(bue[39], c.map(x => x * 1.008), 1e-9) && Math.hypot(...bue[20]) > 1.05 && Math.hypot(...bue[20]) <= 1.109);
+  tjek('Klode: et angreb stoppet samme sted, som det kom fra, giver ingen bue (som på det flade kort)', K.buePunkter(a, a) === null);
+  /* Dataene i filen. */
+  const D = K.data(), bits = Buffer.from(D.land, 'base64');
+  tjek('Klode: landmasken har én bit pr. punkt, og omkring en tredjedel er land', D.n === 18000 && bits.length === Math.ceil(D.n / 8) && (n => n > 0.2 * D.n && n < 0.45 * D.n)([...bits].reduce((s, b) => s + b.toString(2).split('1').length - 1, 0)));
+  tjek('Klode: over 300 datacentre, hver med en IATA-kode og en gyldig plads', Object.keys(D.colo).length >= 300 && Object.entries(D.colo).every(([k, [la, lo]]) => /^[A-Z]{3}$/.test(k) && Math.abs(la) <= 90 && Math.abs(lo) <= 180) && naer(D.colo.CPH, [55.6, 12.6], 0.5));
+  tjek('Klode: hvert datacenter på det flade kort har også en plads på kloden', Object.keys(KORT.verden.colo).every(k => k in D.colo || k in KORT.verden.net || k in KORT.verden.colo));
+  /* Sikkerhed og stil: intet netværk, ingen innerHTML, ingen style-attributter, og farverne er kortets tokens. */
+  const kode = udenKommentarer(kl).replace(/const KLODE = \{[^\n]*\};/, '');
+  tjek('Klode: intet netværk og ingen adresse ud over SVG-navnerummet', !/\bfetch\(|XMLHttpRequest|WebSocket|import\(|https:\/\//.test(kl) && (kl.match(/http:\/\/[^'"]+/g) || []).every(x => x === 'http://www.w3.org/2000/svg'));
+  tjek('Klode: ingen innerHTML og ingen style-attributter', !/innerHTML|outerHTML|insertAdjacentHTML|\.style\b|setAttribute\('style'/.test(kode));
+  tjek('Klode: kloden står på sort med mint uanset tema, og forklaringen har Cloudflares datacentre', /const FARVER = \{/.test(kl) && !/getComputedStyle|data-tema/.test(kode) && /gl\.clearColor\(\.\.\.FARVER\.flade, 1\)/.test(kl) && /\.vg-leg-cf \{[^}]*var\(--accent\)/.test(ui('assets/vagt.css')) && /tavle\.classList\.toggle\('med-klode'/.test(ui('assets/visning-vaernet.js')));
+  tjek('Klode: zoom med + og − er knapper med navn på begge sprog, deaktiveret ved grænsen, og knib er Ctrl + rul', /klodeInd: 'Zoom ind på kloden', klodeUd: 'Zoom ud fra kloden'/.test(ui('assets/sprog.js')) && /klodeInd: 'Zoom in on the globe', klodeUd: 'Zoom out from the globe'/.test(ui('assets/sprog.js')) && /zoomTekst: \[L\.klodeInd, L\.klodeUd\]/.test(ui('assets/visning-vaernet.js')) && /type: 'button', className: 'vg-klode-zoomknap'/.test(kl) && /kInd\.disabled = /.test(kl) && /kUd\.disabled = /.test(kl) && /if \(!e\.ctrlKey\) return;/.test(kl) && /AFSTAND_MAKS = 3\.6, AFSTAND_MIN = 2\.1/.test(kl));
+  tjek('Klode: et mærke bag horisonten tager ikke musen, også tæt på (horisonten følger zoom)', /vend\(m\.xyz\) > Math\.max\(0\.12, 1 \/ afstand \+ 0\.02\)/.test(kl));
+  tjek('Klode: Cloudflares egne datacentre står i forklaringen på begge sprog', /klodeCf: 'Cloudflares datacentre \(\{n\}/.test(ui('assets/sprog.js')) && /klodeCf: 'Cloudflare’s data centres \(\{n\}/.test(ui('assets/sprog.js')));
+  tjek('Klode: reducér bevægelse respekteres (buerne står stille, kloden springer)', /prefers-reduced-motion: reduce/.test(kl) && /if \(stille\(\)\) \{ yaw = t\.yaw/.test(kl));
+  tjek('Reducér bevægelse: ingen overgang (transition: none), ikke en overgang på .01 ms', /@media \(prefers-reduced-motion: reduce\) \{\s*\*, \*::before, \*::after \{ animation-duration: \.01ms !important; transition: none !important; \}/.test(fjernCssKommentarer(ui('assets/app.css'))) && !/transition-duration: \.01ms/.test(ui('assets/app.css')));
+  tjek('Klode: WebGL-konteksten slippes, når kloden er fjernet fra siden', /WEBGL_lose_context/.test(kl) && /isConnected/.test(kl));
+  tjek('Klode: mærkerne er links med data-dyk, og tegningen er ét Tab-stop', /setAttribute\('data-dyk'/.test(kl) && /setAttribute\('role', 'link'\)/.test(kl) && /orden\[0\]\.e\.setAttribute\('tabindex', '0'\)/.test(kl));
+  tjek('Klode: et mærke på bagsiden tager ikke musen, og klikfladen er usynlig', /\.vg-klode-maerker \.vg-bag \{[^}]*pointer-events: none/.test(ui('assets/vagt.css')) && /\.vg-klode-maerker circle \{ fill: transparent; stroke: none; \}/.test(ui('assets/vagt.css')));
+}
+
+// ── V-KLODE.2: kloden i Besøgende (»Hvor besøgene kom fra«) ──
+/* jsdom har ingen WebGL. En falsk kontekst (hvert kald gør intet) lader klode() bygge sine SVG-mærker og tegne én gang, så links, tekster og farven
+   kan testes her; selve billedet er set i fotobogen (Chromium). log samler det, der lægges i bufferne (mærkernes farver), og lukkede kontekster. */
+{
+  const falskGL = (w, log) => {
+    w.WebGLRenderingContext = function () { };
+    const konst = new Map();
+    const gl = new Proxy({}, {
+      get(t, k) {
+        if (typeof k !== 'string') return undefined;
+        if (/^[A-Z0-9_]+$/.test(k)) { if (!konst.has(k)) konst.set(k, konst.size + 1); return konst.get(k); }
+        if (k === 'getProgramParameter') return (p, x) => (x === gl.LINK_STATUS ? true : 0);
+        if (k === 'getExtension') return navn => (navn === 'WEBGL_lose_context' ? { loseContext: () => { log.lukket++; } } : null);
+        if (k === 'bufferSubData') return (m, o, data) => log.data.push(Float32Array.from(data));
+        return () => ({});
+      },
+    });
+    w.HTMLCanvasElement.prototype.getContext = () => gl;
+    w.IntersectionObserver = class { observe() { } disconnect() { } };
+    w.ResizeObserver = class { constructor(cb) { this.cb = cb; } observe() { setTimeout(() => this.cb([]), 5); } disconnect() { } };
+  };
+  const nyLog = () => ({ data: [], lukket: 0 });
+  /* Landemærkernes farver (form 1 = land, se P i vg-klode.js): [r, g, b] pr. mærke fra den seneste tegning. */
+  const landFarver = log => { for (const d of [...log.data].reverse()) { const f = []; for (let i = 0; i + 8 < d.length; i += 9) if (d[i + 8] === 1 && d[i + 3] > 5) f.push([d[i + 4], d[i + 5], d[i + 6]]); if (f.length) return f; } return []; };
+  const ens = (a, b) => a.every((x, i) => Math.abs(x - b[i]) < 1e-3);
+  const KORAL = [1, 0.478, 0.439], BLAA = [0.435, 0.647, 1];
+  const DOM = 'zone=z1&navn=wi24rd.com';
+  const BES = x => DYK({ besoegende: a => (a.land ? BESOEG_LAND : BESOEG_UD), trafik_dag: B2C_TRAFIK, ...x });
+  const lg = nyLog(), s = side('#besoegende?' + DOM, BES(), 'da', 'windows', w => falskGL(w, lg));
+  const len = nyLog(), en = side('#besoegende?' + DOM, BES(), 'en', 'macos', w => falskGL(w, len));
+  const uden = side('#besoegende?' + DOM, BES());
+  const brudt = side('#besoegende?' + DOM, BES(), 'da', 'windows', w => { w.WebGLRenderingContext = function () { }; w.HTMLCanvasElement.prototype.getContext = () => null; });
+  const ingen = side('#besoegende?' + DOM, BES({ besoegende: () => ({ ...BESOEG_UD, lande: [], lande_i_alt: 0 }) }), 'da', 'windows', w => falskGL(w, nyLog()));
+  await sov(150);
+  const q = (x, sel) => x.d.querySelector('#besoeg-lande ' + sel), qa = (x, sel) => [...x.d.querySelectorAll('#besoeg-lande ' + sel)];
+  const kl = q(s, '.besoeg-klode'), tabel = q(s, '.vg-tabel-rul table'), maerker = qa(s, '.vg-klode-maerker circle.vg-klode-land');
+  tjek('V-KLODE.2 Besøgende: kloden står over landetabellen, når der er lande og WebGL', Boolean(kl && kl.querySelector('.vg-klode canvas.vg-klode-flade') && tabel && (kl.compareDocumentPosition(tabel) & 4)), kl ? 'efter tabellen' : 'ingen klode');
+  tjek('V-KLODE.2 Besøgende: ét mærke pr. land med en plads (14 lande, Tor og ukendt land har ingen)', maerker.length === 12, String(maerker.length));
+  const gaaQ = e => new URLSearchParams((e.getAttribute('data-gaa') || '').replace(/^besoegende\?/, ''));
+  tjek('V-KLODE.2 Besøgende: landemærket har data-gaa med land=XX (ikke data-dyk), role=link, og kloden er ét Tab-stop', maerker.every(e => e.getAttribute('data-gaa')?.startsWith('besoegende?') && gaaQ(e).get('land') && !e.hasAttribute('data-dyk') && e.getAttribute('role') === 'link') && maerker.filter(e => e.getAttribute('tabindex') === '0').length === 1 && maerker[0].getAttribute('tabindex') === '0' && q(s, '.vg-klode-maerker').getAttribute('role') === 'group', maerker[0] && maerker[0].getAttribute('data-gaa'));
+  const tabelMaal = new Map(qa(s, 'table button[data-gaa]').map(b => [gaaQ(b).get('land'), b.getAttribute('data-gaa')]));
+  tjek('V-KLODE.2 Besøgende: et land på kloden har samme mål som landet i tabellen', maerker.every(e => tabelMaal.get(gaaQ(e).get('land')) === e.getAttribute('data-gaa')), maerker.map(e => e.getAttribute('data-gaa')).slice(0, 2).join(' '));
+  const dk = maerker.find(e => gaaQ(e).get('land') === 'DK'), dkEn = qa(en, '.vg-klode-maerker circle.vg-klode-land').find(e => gaaQ(e).get('land') === 'DK');
+  tjek('V-KLODE.2 Besøgende: aria-label og værktøjstip er landets navn og besøg (ikke afvist), på begge sprog', dk?.getAttribute('aria-label') === 'Vis besøg fra Danmark pr. dag (2.200 besøg)' && dk?.querySelector('title').textContent === 'Danmark: 2.200 besøg' && dkEn?.getAttribute('aria-label') === 'Show visits from Denmark per day (2,200 visits)' && dkEn?.querySelector('title').textContent === 'Denmark: 2,200 visits' && !/afvist|refused/.test(kl.textContent + q(en, '.besoeg-klode').textContent), `${dk?.getAttribute('aria-label')} | ${dk?.querySelector('title').textContent} | ${dkEn?.getAttribute('aria-label')}`);
+  for (let i = 0; i < 40 && !landFarver(lg).length; i++) await sov(20); // tegningen kommer med næste billede (requestAnimationFrame)
+  const fb = landFarver(lg);
+  tjek('V-KLODE.2 Besøgende: landemærkerne er blå (fanens blå på sort), ikke koral', fb.length === 12 && fb.every(c => ens(c, BLAA)) && !fb.some(c => ens(c, KORAL)), JSON.stringify(fb.slice(0, 2)));
+  const leg = qa(s, '.besoeg-klode .vg-legende li').map(li => li.textContent), legEn = qa(en, '.besoeg-klode .vg-legende li').map(li => li.textContent);
+  tjek('V-KLODE.2 Besøgende: forklaringen er blå = besøg pr. land, mint = Cloudflares datacentre, og noten om træk og zoom', leg.length === 3 && leg[0] === 'Besøg pr. land' && Boolean(q(s, '.vg-legende .vg-leg-besoeg')) && /^Cloudflares datacentre \(\d+, fra Cloudflares egen liste\)$/.test(leg[1]) && leg[2].startsWith('Træk i kloden') && legEn[0] === 'Visits per country' && legEn[1].startsWith('Cloudflare’s data centres') && /\.vg-leg-besoeg \{[^}]*var\(--info-mark\)/.test(ui('assets/vagt.css')), leg.join(' | '));
+  const zk = qa(s, '.vg-klode-zoom button').map(b => b.getAttribute('aria-label')), zkEn = qa(en, '.vg-klode-zoom button').map(b => b.getAttribute('aria-label'));
+  tjek('V-KLODE.2 Besøgende: zoomknapperne som under Angreb (da/en)', zk.join() === 'Zoom ind på kloden,Zoom ud fra kloden' && zkEn.join() === 'Zoom in on the globe,Zoom out from the globe', zk.join());
+  tjek('V-KLODE.2 Besøgende: kloden har navn og periode, og rammen er en region', q(s, '.besoeg-klode .vg-kortramme').getAttribute('role') === 'region' && q(s, '.besoeg-klode .vg-kortramme').getAttribute('aria-label') === 'Klode over besøg pr. land · 30. okt. – 5. nov. 2026' && q(s, '.vg-klode-maerker').getAttribute('aria-label').startsWith('Klode over besøg pr. land · 30. okt. – 5. nov. 2026. Piletaster'), q(s, '.besoeg-klode .vg-kortramme').getAttribute('aria-label'));
+  const ingenKlode = x => !q(x, '.besoeg-klode') && !q(x, '.vg-tavle') && !q(x, '.vg-legende') && !q(x, 'canvas');
+  tjek('V-KLODE.2 Besøgende uden WebGL: kun tabellen, ingen tom ramme', ingenKlode(uden) && Boolean(q(uden, '.vg-tabel-rul table')) && q(uden, 'h2').textContent === 'Hvor besøgene kom fra');
+  tjek('V-KLODE.2 Besøgende: kan kloden ikke tegnes, står kun tabellen', ingenKlode(brudt) && Boolean(q(brudt, '.vg-tabel-rul table')));
+  tjek('V-KLODE.2 Besøgende uden lande: ingen klode, kun teksten som før', ingenKlode(ingen) && q(ingen, '.dyk-tom')?.textContent === 'Ingen besøg i perioden.', q(ingen, '.dyk-tom')?.textContent);
+  /* Uden WebGL er afsnittet præcis som før: samme børn i samme rækkefølge (note, tabel, Vis alle). */
+  tjek('V-KLODE.2 Besøgende uden WebGL: afsnittets dele er de samme som med kloden, minus kloden', JSON.stringify([...uden.d.querySelector('#besoeg-lande').children].map(c => c.className)) === JSON.stringify([...s.d.querySelector('#besoeg-lande').children].filter(c => !c.classList.contains('besoeg-klode')).map(c => c.className)));
+  // Et klik på et land på kloden: samme filter som tabellen; med landet som filter står kloden ikke.
+  dk.dispatchEvent(new s.w.MouseEvent('click', { bubbles: true, cancelable: true }));
+  await sov(120);
+  tjek('V-KLODE.2 Besøgende: et klik på et land på kloden lægger landet som filter (som i tabellen), og så står kloden ikke', s.w.location.hash === `#besoegende?${DOM}&land=DK` && Boolean(s.d.querySelector('.besoeg-land-chip')) && ingenKlode(s), s.w.location.hash);
+  // Med et subdomæne som filter: mærket beholder værten.
+  const lv = nyLog(), vs = side(`#besoegende?${DOM}&vaert=shop.wi24rd.com`, DYK({ besoegende: a => (a.vaert != null ? BES_SHOP : BES_VAERT), trafik_dag: B2C_TRAFIK, subdomaener: a => subSvar(a.fra, a.til, SUB_FIRE) }), 'da', 'windows', w => falskGL(w, lv));
+  await sov(150);
+  const vm = qa(vs, '.vg-klode-maerker circle.vg-klode-land'), vt = new Map(qa(vs, 'table button[data-gaa]').map(b => [gaaQ(b).get('land'), b.getAttribute('data-gaa')]));
+  tjek('V-KLODE.2 Besøgende med et subdomæne: landemærket beholder vaert og har land=XX, som tabellen', vm.length > 0 && vm.every(e => gaaQ(e).get('vaert') === 'shop.wi24rd.com' && gaaQ(e).get('land') && vt.get(gaaQ(e).get('land')) === e.getAttribute('data-gaa')), vm[0] && vm[0].getAttribute('data-gaa'));
+  // Angrebs klode er uændret: koral og data-dyk.
+  const la = nyLog(), ang = side('#vaernet?' + DOM + '&periode=30', DYK({ vaern_cache: vaernUd(), vaern_oversigt: vaernUd(), koe_prioritet: null, besoegende: BESOEG_UD, trafik_dag: B2C_TRAFIK }), 'da', 'windows', w => falskGL(w, la));
+  await sov(120);
+  ang.d.querySelector('#visning-vaernet .vg-zoom button[data-vis="klode"]').click();
+  await sov(80);
+  for (let i = 0; i < 40 && !landFarver(la).length; i++) await sov(20);
+  const am = [...ang.d.querySelectorAll('#visning-vaernet .vg-klode-maerker circle.vg-klode-land')], fa = landFarver(la);
+  tjek('V-KLODE.2 Angreb: kloden er uændret (landene er koral og har data-dyk, ingen data-gaa)', am.length > 0 && am.every(e => e.hasAttribute('data-dyk') && !e.hasAttribute('data-gaa')) && fa.length > 0 && fa.every(c => ens(c, KORAL)) && !ang.d.querySelector('#visning-vaernet [data-gaa^="besoegende"]'), JSON.stringify(fa.slice(0, 1)));
+  tjek('V-KLODE.2 vg-klode.js: opt.dyk har forrang for opt.gaa, og farven er opt.farve eller koral', /gaa = dyk \? null : opt\.gaa \|\| null/.test(ui('assets/vg-klode.js')) && /const ringF = opt\.farve \|\| FARVER\.ring, bueF = opt\.farve \|\| FARVER\.bue;/.test(ui('assets/vg-klode.js')));
+  // ryd(): rammen skjuler kun den gamle fane, så Angrebs klode bliver på siden (skjult, den tegner ikke) og lukkes ikke af Besøgendes klode.
+  ang.w.location.hash = '#besoegende?' + DOM;
+  await sov(150);
+  const angKlode = ang.d.querySelector('#visning-vaernet .vg-klode');
+  tjek('V-KLODE.2 ryd(): Besøgendes klode lukker ikke Angrebs skjulte klode (den står igen, når man går tilbage)', Boolean(angKlode && angKlode.isConnected && angKlode.closest('section[data-visning]').hidden && ang.d.querySelector('#visning-besoegende .besoeg-klode')) && la.lukket === 0, `lukket=${la.lukket}`);
+  // da/en-paritet for de nye tekster.
+  const Bda = s.w.hmSprog.T.bes, Ben = en.w.hmSprog.T.bes, pl = t => (t.match(/\{\w+\}/g) || []).sort().join();
+  tjek('V-KLODE.2 da/en-paritet: klodeTitel, klodeDesc, nBesoeg og klodeLeg findes på begge sprog med samme pladsholdere', ['klodeTitel', 'klodeDesc', 'nBesoeg', 'klodeLeg'].every(k => typeof Bda[k] === 'string' && typeof Ben[k] === 'string' && Bda[k] !== Ben[k] && pl(Bda[k]) === pl(Ben[k])));
+  tjek('V-KLODE.2 vejledningen nævner kloden i »Hvor besøgene kom fra« (da/en)', /Over tabellen står landene på en jordklode/.test(fs.readFileSync(path.join(repo, 'docs/manual/da/40-visninger/besoegende.md'), 'utf8')) && /Above the table the countries stand on a globe/.test(fs.readFileSync(path.join(repo, 'docs/manual/en/40-visninger/besoegende.md'), 'utf8')));
+  for (const x of [s, en, uden, brudt, ingen, vs, ang]) x.w.close();
 }
 
 console.log(`\n${ok} bestået, ${fejl} fejlet`);

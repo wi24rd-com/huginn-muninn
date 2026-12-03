@@ -27,7 +27,7 @@ Med et land som filter hedder flisen **Besøg fra Danmark på 30 dage** (og med 
 ![Besøgende for wi24rd.com med Et år](../../img/besoegende--light-da-1200x860.webp)
 *Besøgende med **Et år**: fliserne under **De seneste dage**, og grafen med én søjle pr. uge. Uger uden tal står tomme.*
 
-**Hvor besøgene kom fra** er en tabel med land, besøg og andel i perioden. De 10 største står fremme, resten bag **Vis alle**.
+**Hvor besøgene kom fra** er en tabel med land, besøg og andel i perioden. De 10 største står fremme, resten bag **Vis alle**. Over tabellen står landene på en jordklode som blå prikker, større jo flere besøg, og et klik på et land på kloden gør det samme som et klik på landet i tabellen; kloden står ikke, når et land er valgt som filter, eller når computeren ikke kan tegne den.
 
 **Kendte robotter** viser besøg fra robotter, Cloudflare har verificeret, fordelt på de samme grupper som [Robotter](robotter.md) (søgemaskiner, AI-træning, overvågning …). Over tabellen står, hvor stor en del af trafikken det seneste år der kom fra kendte robotter og scannere.
 

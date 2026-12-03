@@ -4,6 +4,17 @@ Posterne står efter dato, nyeste først.
 
 ## [Unreleased]
 
+### 2026-12-03 — Angreb: kortet som jordklode
+#### Tilføjet
+- **Kortet under Angreb har fået en tredje knap, Klode, ved siden af Verden og Europa.** Kloden viser de samme lande, datacentre og buer som det flade kort (land → datacentret, der stoppede angrebet) på en jordklode i 3D, som man drejer ved at trække i den. Ingen ny data: stederne er Cloudflares egne (landekode og datacenter pr. hændelse), og programmet henter, gemmer eller slår stadig aldrig IP-adresser op. Tegningen er egen WebGL i `ui/assets/vg-klode.js` uden bibliotek og uden netværk; landmasken og 311 datacentres koordinater står i filen (Natural Earth og Cloudflares egen liste, se THIRD_PARTY_LICENSES.md).
+- **Alt på kloden kan klikkes som på det flade kort.** Hvert land, datacenter og hver bue er et link med samme filter som på kortet; musen og fokus tegner en ring om mærket. Tegningen er ét Tab-stop, piletasterne går fra mærke til mærke, og et mærke på bagsiden drejes frem, når det får fokus. Et træk er aldrig et klik.
+- **Kloden står i mint på sort, uanset tema:** tætte mint landprikker, en mint glorie og alle 311 Cloudflare-datacentre som stille mint prikker. Angrebene står ovenpå i koral (lande og buer) og hvidt (datacentrene, der stoppede dem), og forklaringen under kloden har fået Cloudflares datacentre. Farverne på kloden er faste tal i `vg-klode.js` (ikke kittets tokens), fordi den skal se ens ud i begge temaer. Med Reducér bevægelse står buerne stille, og kloden springer i stedet for at glide. Den tegner kun, mens den er i syne, og slipper WebGL, når den fjernes.
+- **Zoom på kloden:** knapperne + og − øverst til højre (deaktiveret ved grænsen), knib på pegefladen (Ctrl + rul) og tasterne + og − på et mærke. Almindelig rul ruller stadig siden. Zoom-niveauet huskes, mens programmet kører.
+- **Besøgende har fået kloden over »Hvor besøgene kom fra«:** ét blåt mærke pr. land (samme blå som fanens søjler), større jo flere besøg, på den samme mint klode med Cloudflares datacentre. Et klik på et land gør det samme som i tabellen, også med et subdomæne som filter, og zoom er som under Angreb. Uden WebGL, eller med et land som filter, står kun tabellen som før. Ingen ny data: det er de samme tal som tabellen.
+#### Ændret
+- **Kortets valg (Verden, Europa eller Klode) huskes, mens programmet kører**, så kortet ikke springer tilbage til Verden, når køen tegner Angreb igen. Uden WebGL står knappen Klode ikke, og kan kloden ikke tegnes, står verdenskortet.
+- **Reducér bevægelse slår nu overgange helt fra** (`transition: none` i stedet for en overgang på 0,01 ms). En meget kort overgang kunne blive stående ved start, så en knap, der lige var slået til, stod ved halv styrke.
+
 ### 2026-11-20 — Windows: vinduet, titellinjen og første oversættelse
 #### Tilføjet
 - **Windows 11 (x64) har fået sin egen vindueskonfiguration; macOS er uændret.** `src-tauri/tauri.windows.conf.json` giver vinduet Windows' egen titellinje (Snap Layouts, dobbeltklik og kanter som i andre Windows-programmer) og sætter installeren til NSIS for den enkelte bruger, uden administrator. Vinduet kan gøres 1080 px bredt på Windows (1100 på macOS), så det passer på en 1366×768-skærm ved 125 % skalering. Programmets navn står i Windows' titellinje, så striben under den viser kun mærket og knapperne til højre. Striben og Windows' titellinje følger programmets tema, lys i lyst og mørk i mørkt, også når temaet vælges i Indstillinger. Der er ingen Windows-udgave endnu.

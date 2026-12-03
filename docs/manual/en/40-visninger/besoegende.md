@@ -27,7 +27,7 @@ With a country as a filter the tile is called **Visits from Denmark in 30 days**
 ![Visitors for wi24rd.com with One year](../../img/besoegende--light-en-1200x860.webp)
 *Visitors with **One year**: the tiles under **The last days**, and the chart with one bar per week. Weeks without figures are empty.*
 
-**Where the visits came from** is a table of country, visits and share in the period. The 10 largest are shown, the rest behind **Show all**.
+**Where the visits came from** is a table of country, visits and share in the period. The 10 largest are shown, the rest behind **Show all**. Above the table the countries stand on a globe as blue dots, larger the more visits, and a click on a country on the globe does the same as a click on the country in the table; the globe is not shown when a country is chosen as a filter, or when the computer cannot draw it.
 
 **Known robots** shows visits from robots Cloudflare has verified, in the same groups as [Robots](robotter.md) (search engines, AI training, monitoring …). Above the table it says how large a part of the traffic in the last year came from known robots and scanners.
 

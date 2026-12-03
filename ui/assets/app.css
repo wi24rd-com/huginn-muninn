@@ -321,7 +321,8 @@ button.chip-knap:hover:not(:disabled) { box-shadow: inset 0 0 0 100vmax var(--co
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  /* Ingen overgang i stedet for en meget kort: en overgang på .01 ms kan blive stående ved start (en knap, der lige er slået til, ved halv styrke). */
+  *, *::before, *::after { animation-duration: .01ms !important; transition: none !important; }
 }
 
 /* Sloganet: diskret, under navnet. */

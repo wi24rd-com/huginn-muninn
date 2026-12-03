@@ -165,6 +165,29 @@
     return dele;
   }
   const ikkeLinje = (liste, en, flere, klasse) => (liste.length ? [el('p', { className: `vg-advarsel vg-gul ${klasse}`, textContent: samlet() ? fmt(flere, { d: liste.join(', ') }) : en })] : []);
+  /* Kloden over landetabellen (V-KLODE.2, vg-klode.js): ét blåt mærke pr. land, større efter besøg, og et klik på et land gør det samme som landet i
+     tabellen (også med et subdomæne som filter). Kun med WebGL, med lande og uden et land som filter (så har tabellen kun ét land). Kan kloden ikke
+     tegnes, eller går tegningen i stykker senere, står kun tabellen. klode() lukker kun klodet, der er fjernet fra siden: Angrebs klode står skjult
+     i sin fane (den tegner ikke, mens den ikke er i syne) og er der igen, når man går tilbage. */
+  function klode(d) {
+    const K = window.hmKlode, A = T.ang, kort = V.kortdata();
+    if (!K || !K.kan() || land() || !kort || !d.lande.some(x => kort.lande && kort.lande[x.kode])) return null;
+    const p = V.interval(d.periode.fra, d.periode.til), v = { lande: d.lande.map(x => ({ kode: x.kode, n: x.n })), colos: [], buer: [] };
+    const opt = {
+      titel: `${fmt(B.klodeTitel, { p })}. ${T.tastatur}`, id: 'besoeg-klode-d', beskrivelse: fmt(B.klodeDesc, { lande: v.lande.slice(0, 3).map(l => V.land(l.kode)).join(', ') }),
+      tal: n => fmt(B.nBesoeg, { n: tal(n) }), farve: K.farver.besoeg, zoomTekst: [A.klodeInd, A.klodeUd],
+      gaa: { land: k => gaa(medFilter('land', k)).gaa, label: (k, n) => fmt(B.landAabn, { navn: V.land(k), n: tal(n) }) },
+    };
+    const tavle = el('div', { className: 'vg-tavle med-klode besoeg-klode' }), tegning = K.klode(v, opt, () => tavle.remove());
+    if (!tegning) return null;
+    const ramme = el('div', { className: 'vg-kortramme med-klode' }, tegning);
+    ramme.setAttribute('role', 'region');
+    ramme.setAttribute('aria-label', fmt(B.klodeTitel, { p }));
+    const leg = (klasse, tekst) => el('li', {}, el('i', { className: klasse }), tekst);
+    const antalCf = K.data() ? Object.keys(K.data().colo).length : 0;
+    tavle.append(ramme, el('ul', { className: 'vg-legende' }, leg('vg-leg-besoeg', B.klodeLeg), leg('vg-leg-cf', fmt(A.klodeCf, { n: tal(antalCf) })), el('li', { className: 'vg-klode-note', textContent: A.klodeNote })));
+    return tavle;
+  }
   /* Med et filter pr. subdomæne er tallene værtens (Rust), og afsnittet står kun, når værten har tal i perioden. */
   function lande(d) {
     if (vaertHost() !== null && !d.lande.length) return null;
@@ -174,6 +197,8 @@
       if (!ikke.length || d.besoeg_fra) dele.push(el('p', { className: 'vg-status dyk-tom', textContent: d.besoeg_fra ? B.landeIngen : B.landeIkkeHentet }));
     } else {
       if (d.besoeg_fra && d.besoeg_fra > d.periode.fra) dele.push(el('p', { className: 'vg-note', textContent: fmt(B.landeFra, { d: V.datoLang(d.besoeg_fra) }) }));
+      const kl = klode(d);
+      if (kl) dele.push(kl);
       const rk = d.lande.map(x => { const navn = V.land(x.kode); return { navn, maal: gaa(medFilter('land', x.kode)), label: fmt(B.landAabn, { navn, n: tal(x.n) }), tal: [tal(x.n), procent(x.n, d.lande_i_alt)] }; });
       dele.push(...tiFremme('besoeg-lande', [B.thLand, B.thBesoeg, B.thAndel], rk, 'besoeg-lande', fmt(B.visAlle, { n: tal(d.lande.length) })));
     }
@@ -311,6 +336,8 @@
         const spm = (fra, til) => invoke('subdomaener', { zone: omfang.zone, ...V.subSpaend(fra, til) }).catch(() => null);
         [sub, sub30] = await Promise.all([spm(d.periode.fra, d.periode.til), vaertHost() !== null && !sti() && !land() ? spm(dagFoer(d.i_gaar_dag, 29), d.i_gaar_dag) : null]);
       }
+      /* Kloden (V-KLODE.2) skal vide, hvor landene står: kortdata hentes én gang (lokalt fra Rust, som under Angreb). Går det galt, står kun tabellen. */
+      if (window.hmKlode && window.hmKlode.kan() && !land() && d.lande.length) await V.klar().catch(() => null);
       if (g !== gen) return;
       const gendan = igen ? V.huskFokus(rod) : null;
       tegn(d, sub, sub30);

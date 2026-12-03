@@ -22,6 +22,8 @@ Kildeangivelsen står også i programmet (Værnet, under "Sådan tælles der").
 | Landenes midtpunkter (`verden.json` → `lande`) | world-countries | ODbL |
 | Datacentrenes koordinater (`verden.json` → `colo`, `net`) | OpenFlights via airport-codes (ifølge filens egen note) | Ikke afgjort |
 | Tidszone → land (`tidszoner.json`) | tz-databasens `zone.tab`, genereret med `tools/tidszoner.mjs` | Public domain |
+| Kloden: landmaske (`vg-klode.js` → `KLODE.land`) | Natural Earth 110m | Public domain |
+| Kloden: datacentrenes koordinater (`vg-klode.js` → `KLODE.colo`) | Cloudflares egen liste over datacentre, https://speed.cloudflare.com/locations, hentet 2026-12-02 | Cloudflares offentlige data; ingen licens angivet |
 | Datacentre → by (`colo.json`) | wi24rd.com (samme ophavsmand) | MIT efter ophavsmandens beslutning 2026-11-03 |
 
 ## Kode fra søsterprojekter

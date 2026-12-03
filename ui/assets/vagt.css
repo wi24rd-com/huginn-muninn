@@ -125,6 +125,30 @@ button.moenster-maerke:hover { box-shadow: var(--hover-shadow); }
 .vg-zoom button { min-height: 28px; padding: 0 12px; border: 0; background: none; color: var(--data-label); font-size: var(--font-size-sm); font-weight: 600; cursor: pointer; }
 .vg-zoom button[aria-pressed="true"] { background: var(--info); color: var(--surface); }
 .vg-zoom button:focus-visible { outline: 2px solid var(--info); outline-offset: -2px; }
+/* Kloden (vg-klode.js): samme form som verdenskortet; lærredet bagest, mærkerne (SVG, usynlige klikflader) ovenpå. Musen og fokus lyser mærket op
+   i selve tegningen (en ring i --text), så klikfladen forbliver usynlig. Et mærke på bagsiden tager ikke musen. */
+.vg-klode { position: relative; width: 100%; aspect-ratio: 1000 / 385; min-height: 320px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.vg-klode.vg-traekker, .vg-klode.vg-traekker .dyk-maerke { cursor: grabbing; }
+.vg-klode-flade, .vg-klode-maerker { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.vg-klode-maerker circle { fill: transparent; stroke: none; }
+.vg-klode-maerker path { fill: none; stroke: transparent; stroke-width: 12px; stroke-linecap: round; stroke-linejoin: round; }
+.vg-klode-maerker .dyk-maerke { cursor: pointer; }
+.vg-klode-maerker .dyk-maerke:focus { outline: none; }
+.vg-klode-maerker .vg-bag { opacity: 0; pointer-events: none; }
+.vg-kortramme.med-klode { overflow: hidden; }
+/* Kloden maler selv sin sorte baggrund (vg-klode.js, uanset tema). Forklaringen under den bruger kittets farver: Cloudflares datacentre i
+   --accent (mint), og datacentrene, der stoppede angreb, er hvide ruder på kloden: her en lys rude med kant. */
+.vg-tavle.med-klode .vg-leg-colo { background: var(--surface); border: 1px solid var(--text); }
+.vg-klode-zoom { position: absolute; z-index: 2; top: 10px; right: 10px; display: inline-flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: color-mix(in srgb, var(--surface) 92%, transparent); }
+.vg-klode-zoomknap { min-width: 32px; min-height: 32px; padding: 0; border: 0; background: none; color: var(--text); font-size: var(--font-size-lg); font-weight: 600; line-height: 1; cursor: pointer; }
+.vg-klode-zoomknap + .vg-klode-zoomknap { border-top: 1px solid var(--border); }
+.vg-klode-zoomknap:hover:not(:disabled) { background: var(--surface-raised); }
+.vg-klode-zoomknap:disabled { color: var(--text-disabled); cursor: default; }
+.vg-klode-zoomknap:focus-visible { outline: 2px solid var(--info); outline-offset: -2px; }
+.vg-leg-cf { border-radius: 50% !important; background: var(--accent); transform: scale(.6); }
+/* Besøgendes klode (V-KLODE.2): landene er blå som fanens søjler. */
+.vg-leg-besoeg { border-radius: 50% !important; background: var(--info-mark); }
+.besoeg-klode { margin: 0 0 12px; }
 .vg-legende { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 8px 14px 10px; list-style: none; border-top: 1px solid var(--border); background: var(--surface-raised); color: var(--data-label); font-size: var(--font-size-sm); }
 .vg-legende-inde { border-top: 0; background: none; padding: 4px 0 8px; }
 .vg-legende li { display: inline-flex; align-items: center; gap: 6px; }
