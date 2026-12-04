@@ -146,6 +146,11 @@
     zoomBoks.setAttribute('role', 'group');
     zoomBoks.addEventListener('pointerdown', e => e.stopPropagation()); // et klik på en knap er aldrig et træk
     boks.append(zoomBoks);
+    /* Programmets mærke, de to ravne (V-KLODE.3): ren pynt nederst til venstre i rammen (masken og farven står i vagt.css). Skjult for
+       skærmlæsere, tager ikke musen og er ikke i Tab-rækken. Bygget her, så begge kloder (Angreb og Besøgende) har det, og kun kloden. */
+    const ravne = el('span', { className: 'vg-klode-ravne' });
+    ravne.setAttribute('aria-hidden', 'true');
+    boks.append(ravne);
 
     /* ── mærkerne ── */
     const ml = Math.max(1, ...v.lande.map(l => l.n)), mc = Math.max(1, ...v.colos.map(c => c.n)), mb = Math.max(1, ...v.buer.map(b => b.n));

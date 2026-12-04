@@ -6019,7 +6019,36 @@ const DOMV = (fravalgte = [], x) => {
   const Bda = s.w.hmSprog.T.bes, Ben = en.w.hmSprog.T.bes, pl = t => (t.match(/\{\w+\}/g) || []).sort().join();
   tjek('V-KLODE.2 da/en-paritet: klodeTitel, klodeDesc, nBesoeg og klodeLeg findes på begge sprog med samme pladsholdere', ['klodeTitel', 'klodeDesc', 'nBesoeg', 'klodeLeg'].every(k => typeof Bda[k] === 'string' && typeof Ben[k] === 'string' && Bda[k] !== Ben[k] && pl(Bda[k]) === pl(Ben[k])));
   tjek('V-KLODE.2 vejledningen nævner kloden i »Hvor besøgene kom fra« (da/en)', /Over tabellen står landene på en jordklode/.test(fs.readFileSync(path.join(repo, 'docs/manual/da/40-visninger/besoegende.md'), 'utf8')) && /Above the table the countries stand on a globe/.test(fs.readFileSync(path.join(repo, 'docs/manual/en/40-visninger/besoegende.md'), 'utf8')));
-  for (const x of [s, en, uden, brudt, ingen, vs, ang]) x.w.close();
+
+  // ── V-KLODE.3: ravnene som mærke i klodens ramme (samme falske WebGL; billedet selv er set i fotobogen) ──
+  const angK = ang.d.querySelector('#visning-vaernet .vg-klode'), besK = ang.d.querySelector('#visning-besoegende .vg-klode'), enK = en.d.querySelector('#besoeg-lande .vg-klode');
+  const kloder = [angK, besK, enK], ravne = kloder.map(k => k && [...k.children].filter(c => c.classList.contains('vg-klode-ravne')));
+  tjek('V-KLODE.3 mærket: ét ravnemærke i rammen på begge kloder (Angreb og Besøgende, da og en)', kloder.every(Boolean) && ravne.every(r => r.length === 1) && kloder.every(k => k.querySelectorAll('.vg-klode-ravne').length === 1), ravne.map(r => r && r.length).join());
+  const rv = ravne.filter(Boolean).flat();
+  tjek('V-KLODE.3 mærket er ren pynt: aria-hidden, ingen tekst, ingen tooltip, intet link og ikke i Tab-rækken', rv.length === 3 && rv.every(r => r.tagName === 'SPAN' && r.getAttribute('aria-hidden') === 'true' && r.textContent === '' && r.children.length === 0 && !r.hasAttribute('title') && !r.hasAttribute('role') && !r.hasAttribute('aria-label') && !r.hasAttribute('tabindex') && r.tabIndex < 0 && !r.hasAttribute('data-dyk') && !r.hasAttribute('data-gaa') && !r.classList.contains('dyk-maerke')));
+  /* Klodens Tab-stop er de samme som før: det første mærke og de to zoomknapper. */
+  const stop = k => [...k.querySelectorAll('[tabindex="0"], button, a[href]')];
+  tjek('V-KLODE.3 Tab-rækken på kloden er uændret: det første mærke og + og −, ikke mærket', [besK, enK].every(k => stop(k).length === 3 && stop(k).every(e => !e.closest('.vg-klode-ravne'))), [besK, enK].map(k => k && stop(k).length).join());
+  tjek('V-KLODE.3 ingen style-attributter på kloden eller mærket, og vg-klode.js sætter ingen style og ingen innerHTML', kloder.every(k => k && !k.hasAttribute('style') && !k.querySelector('[style]')) && !/\.style\b|'style'|innerHTML/.test(udenKommentarer(ui('assets/vg-klode.js'))));
+  const css3 = udenKommentarer(ui('assets/vagt.css')), regel = sel => (css3.match(new RegExp(sel.replace(/[.:]/g, '\\$&') + ' \\{([^}]*)\\}')) || [])[1] || '';
+  const rR = regel('.vg-klode-ravne'), rF = regel('.vg-klode-ravne::before'), lille = css3.match(/@media \(max-height: (\d+)px\) \{ \.vg-klode-ravne \{([^}]*)\} \}/);
+  tjek('V-KLODE.3 CSS: mærket tager ikke musen og står nederst til venstre (øverst står Verden/Europa/Klode til venstre og zoomknapperne til højre), ca. 34 px højt', /pointer-events: none/.test(rR) && /position: absolute/.test(rR) && /bottom: 10px/.test(rR) && /left: 12px/.test(rR) && /height: 34px/.test(rR) && !/right:|top:/.test(rR) && /\.vg-klode-zoom \{[^}]*top: 10px; right: 10px/.test(css3) && /\.vg-zoom \{[^}]*top: 10px; left: 10px/.test(css3), rR);
+  tjek('V-KLODE.3 CSS: mindre i det lille vindue (1100 × 560)', Boolean(lille) && 560 <= Number(lille[1]) && /height: 26px/.test(lille[2]) && /bottom: 8px/.test(lille[2]) && !/top:/.test(lille[2]), lille && lille[0]);
+  tjek('V-KLODE.3 CSS: ravnene er programmets hm-ravne.png som maske, mint med mint glød (kittets --accent-on-rail)', /mask: url\(hm-ravne\.png\) center \/ contain no-repeat/.test(rF) && /background: var\(--accent-on-rail\)/.test(rF) && /filter: drop-shadow\([^;]*var\(--accent-on-rail\)/.test(rR) && (rR + rF).match(/url\(/g).length === 2 && !/url\((?!hm-ravne\.png\))/.test(rR + rF), rF);
+  /* Mint i begge temaer: tokenet er det samme i lyst, mørkt og system-mørkt, og ingen regel for mærket afhænger af temaet. */
+  const aor = [...ui('assets/kit2/tokens.css').matchAll(/--accent-on-rail: (#[0-9A-Fa-f]{6});/g)].map(m => m[1]);
+  tjek('V-KLODE.3 mærket følger ikke temaet: --accent-on-rail er den samme mint i alle temaer, og ingen temaregel rører mærket', aor.length === 3 && new Set(aor).size === 1 && !/data-tema[^{]*vg-klode-ravne/.test(css3), aor.join());
+  const billeder = fs.readdirSync(path.join(repo, 'ui', 'assets')).filter(f => /\.(png|jpe?g|gif|webp|svg|ico|avif)$/i.test(f)).sort();
+  tjek('V-KLODE.3 ingen ny billedfil: ui/assets har stadig kun fliserne og hm-ravne.png', billeder.join() === 'flise-114.png,flise-168.png,flise-38.png,flise-56.png,flise-76.png,hm-ravne.png', billeder.join());
+  // Kun på kloden: ikke på de flade kort Verden og Europa, og ikke uden WebGL.
+  const fl = side('#vaernet?' + DOM + '&periode=30', DYK({ vaern_cache: vaernUd(), vaern_oversigt: vaernUd(), koe_prioritet: null, besoegende: BESOEG_UD, trafik_dag: B2C_TRAFIK }), 'da', 'windows', w => falskGL(w, nyLog()));
+  await sov(120);
+  const flRavne = () => fl.d.querySelectorAll('#visning-vaernet .vg-klode-ravne').length, flKnap = n => fl.d.querySelector(`#visning-vaernet .vg-zoom button[data-vis="${n}"]`);
+  const flad = [];
+  for (const n of ['verden', 'europa', 'klode', 'verden']) { flKnap(n).click(); await sov(40); flad.push(`${n}:${flRavne()}`); }
+  tjek('V-KLODE.3 mærket står kun på kloden: Verden og Europa har intet ravnemærke', flad.join() === 'verden:0,europa:0,klode:1,verden:0' && Boolean(fl.d.querySelector('#visning-vaernet .vg-kortramme svg')), flad.join());
+  tjek('V-KLODE.3 uden WebGL: ingen klode og intet mærke', !uden.d.querySelector('.vg-klode-ravne') && !brudt.d.querySelector('.vg-klode-ravne'));
+  for (const x of [s, en, uden, brudt, ingen, vs, ang, fl]) x.w.close();
 }
 
 console.log(`\n${ok} bestået, ${fejl} fejlet`);

@@ -145,6 +145,12 @@ button.moenster-maerke:hover { box-shadow: var(--hover-shadow); }
 .vg-klode-zoomknap:hover:not(:disabled) { background: var(--surface-raised); }
 .vg-klode-zoomknap:disabled { color: var(--text-disabled); cursor: default; }
 .vg-klode-zoomknap:focus-visible { outline: 2px solid var(--info); outline-offset: -2px; }
+/* Programmets mærke på kloden (V-KLODE.3): de to ravne som maske (hm-ravne.png, som .tom-ravn i app.css) nederst til venstre i rammen (øverst
+   til venstre står Angrebs Verden/Europa/Klode, øverst til højre zoomknapperne), mint med en svag mint glød. Mint i begge temaer (kittets --accent-on-rail er mint på mørk flade i begge), fordi kloden altid står på sort. Gløden
+   står på rammen og masken på ::before: et filter på selve det maskerede element ville blive skåret væk af masken. Mindre i det lille vindue. */
+.vg-klode-ravne { position: absolute; z-index: 1; bottom: 10px; left: 12px; height: 34px; aspect-ratio: 1034 / 804; pointer-events: none; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent-on-rail) 45%, transparent)); }
+.vg-klode-ravne::before { content: ""; display: block; width: 100%; height: 100%; background: var(--accent-on-rail); -webkit-mask: url(hm-ravne.png) center / contain no-repeat; mask: url(hm-ravne.png) center / contain no-repeat; }
+@media (max-height: 640px) { .vg-klode-ravne { bottom: 8px; left: 10px; height: 26px; } }
 .vg-leg-cf { border-radius: 50% !important; background: var(--accent); transform: scale(.6); }
 /* Besøgendes klode (V-KLODE.2): landene er blå som fanens søjler. */
 .vg-leg-besoeg { border-radius: 50% !important; background: var(--info-mark); }
