@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-opdatering-soeg"
+description = "Enables the opdatering_soeg command without any pre-configured scope."
+commands.allow = ["opdatering_soeg"]
+
+[[permission]]
+identifier = "deny-opdatering-soeg"
+description = "Denies the opdatering_soeg command without any pre-configured scope."
+commands.deny = ["opdatering_soeg"]

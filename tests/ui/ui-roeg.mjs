@@ -1252,7 +1252,7 @@ const regler = k => [...k.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => [m[1].trim
   const gamle = /class="knap\b|'knap\b[^']*'|(?<![\w$\])])\.knap\b(?![(-])|primaer|chip-(roed|gul|groen|graa)|\bkontakt'|class="kontakt|input\.kontakt|hm-valgmulighed|class="segment|'segment'|\.segment\b(?!\()|radiol\b|input\.boks|'boks'/;
   tjek('B2b intet i ui/ bruger programmets gamle knapper, chips, kontakter, segmenter, radiolister eller afkrydsninger', uiKode.every(([, k]) => !gamle.test(k)), uiKode.filter(([, k]) => gamle.test(k)).map(([f, k]) => f + ': ' + gamle.exec(k)[0]).join(' | '));
   const ix = ui('index.html');
-  tjek('B2b index.html: knapper er .btn (19; dialogernes og guidens bygger kittet, og Angreb for alle og Til overblikket står i båndet; V-KONTI.1: Omdøb… og Tilføj API Token…), kontakter .tilfra (4, med Start ved login i guiden), radioer .afk-boks i .valgsaet (12), og hver <select> står i .vliste (3)', (ix.match(/<button class="btn( primary| danger)?"/g) || []).length === 19 && (ix.match(/<input class="tilfra" type="checkbox" role="switch"/g) || []).length === 4 && (ix.match(/<label class="afk"><input class="afk-boks" type="radio"/g) || []).length === 12 && (ix.match(/class="valgsaet/g) || []).length === 4 && (ix.match(/<select/g) || []).length === 3 && (ix.match(/<span class="vliste"><select/g) || []).length === 3);
+  tjek('B2b index.html: knapper er .btn (21; dialogernes og guidens bygger kittet, og Angreb for alle og Til overblikket står i båndet; V-KONTI.1: Omdøb… og Tilføj API Token…; V-OPDAT.1: Søg efter opdatering og Åbn udgivelsen), kontakter .tilfra (4, med Start ved login i guiden), radioer .afk-boks i .valgsaet (12), og hver <select> står i .vliste (3)', (ix.match(/<button class="btn( primary| danger)?"/g) || []).length === 21 && (ix.match(/<input class="tilfra" type="checkbox" role="switch"/g) || []).length === 4 && (ix.match(/<label class="afk"><input class="afk-boks" type="radio"/g) || []).length === 12 && (ix.match(/class="valgsaet/g) || []).length === 4 && (ix.match(/<select/g) || []).length === 3 && (ix.match(/<span class="vliste"><select/g) || []).length === 3);
   const kitKode = ui('assets/kit2/kit.css');
   tjek('B2b kittets klasser findes i kit.css, og app.css tegner dem ikke om', ['.btn {', '.btn.primary', '.btn.danger', '.chip.ok', '.chip.warn', '.chip.danger', '.chip.none', '.tilfra {', '.afk-boks {', '.valgsaet {', '.vliste select {', '.seg {', '.seg-v {'].every(s => kitKode.includes(s)) && !/(^|\n)\.(chip|tilfra|afk|afk-boks|valgsaet|vliste|seg|seg-v)\b[^{\n]*\{/.test(appCss) && !/\.btn\b/.test(appCss) && /\.btn \{[^}]*white-space: nowrap/.test(kitKode));
   /* V-KIT2.1 B2d: sideskiftet og de små tomme tilstande er kittets. Tabellerne venter på kittet (K36). */
@@ -4233,7 +4233,7 @@ const DOMV = (fravalgte = [], x) => {
       /* DMARC-afsnittet og den åbne kolonnemenu. */
       const TEK5 = { domaener: [{ zone: 'z1', navn: 'eksempel.wi24rd.com', valg: { react: ['bruger', false] }, antal: { react: 4 } }], katalog: [{ tek: 'react', navn: 'React', gruppe: 'ramme', angreb: 4, set: true, vis: true, ny: false }] };
       const FIX5 = koer('fix5', tema, { email_oversigt: { mails: 1200, fejlet: 41, afsendere: 2, hentede_dage: 30, fejl: null, liste: [{ afsender: 'Ond Afsender', land: 'RU', mails: 40, fejlet: 40 }, { afsender: '', land: '', mails: 9, fejlet: 1 }] }, teknologi_side: TEK5 }, [{ navn: 'Angreb med DMARC', hash: 'vaernet?' + dom }, { navn: '#teknologi med åben kolonnemenu', hash: 'teknologi', aabn: ['.tek-kol-knap'] }]);
-      const r = [koer('alt', tema, {}, MED), B3, FIX3, FIX5, KAL, koer('serveren', tema, { overblik: B2B_OVERBLIK, vaern_cache: { ...vaern, trafik: B2B_TRAFIK }, vaern_oversigt: { ...vaern, trafik: B2B_TRAFIK } }, [{ navn: 'Overblik med server og trafik', hash: 'overblik' }, { navn: 'Angreb med trafik', hash: 'vaernet?' + dom }]), koer('opsaetning', tema, OPS.ekstra, [OPS]), koer('guide1', tema, G1.ekstra, [G1]), koer('guide2', tema, G2.ekstra, [G2]), koer('velkomst', tema, FRA.ekstra, [FRA]), koer('estimat', tema, EST.ekstra, [EST]), ...[...new Set(SIDER.filter(s => s.ekstra && (s.id.startsWith('konti-') || s.id.startsWith('subdom-') || s.id.startsWith('drift-'))).map(s => s.ekstra))].map((e, i) => koer('ekstra' + i, tema, e, SIDER.filter(s => s.ekstra === e)))];
+      const r = [koer('alt', tema, {}, MED), B3, FIX3, FIX5, KAL, koer('serveren', tema, { overblik: B2B_OVERBLIK, vaern_cache: { ...vaern, trafik: B2B_TRAFIK }, vaern_oversigt: { ...vaern, trafik: B2B_TRAFIK } }, [{ navn: 'Overblik med server og trafik', hash: 'overblik' }, { navn: 'Angreb med trafik', hash: 'vaernet?' + dom }]), koer('opsaetning', tema, OPS.ekstra, [OPS]), koer('guide1', tema, G1.ekstra, [G1]), koer('guide2', tema, G2.ekstra, [G2]), koer('velkomst', tema, FRA.ekstra, [FRA]), koer('estimat', tema, EST.ekstra, [EST]), ...[...new Set(SIDER.filter(s => s.ekstra && (s.id.startsWith('konti-') || s.id.startsWith('subdom-') || s.id.startsWith('drift-') || s.id.startsWith('opdat-'))).map(s => s.ekstra))].map((e, i) => koer('ekstra' + i, tema, e, SIDER.filter(s => s.ekstra === e)))];
       /* Gradienten er lysest længst mod højre, så båndet måles også i det smalleste vindue og i standardvinduet. */
       const smalle = [1100, 1200].map(b => koer('baand' + b, tema, {}, [{ navn: `skallen ved ${b} px`, hash: 'vaernet?samlet=1' }], b));
       const sider = r.flatMap(x => (x ? x.sider : [])), ud = [...r, ...smalle].flatMap(x => (x ? x.ud : [])), klasser = new Set(sider.flatMap(s => s.klasser));
@@ -6049,6 +6049,107 @@ const DOMV = (fravalgte = [], x) => {
   tjek('V-KLODE.3 mærket står kun på kloden: Verden og Europa har intet ravnemærke', flad.join() === 'verden:0,europa:0,klode:1,verden:0' && Boolean(fl.d.querySelector('#visning-vaernet .vg-kortramme svg')), flad.join());
   tjek('V-KLODE.3 uden WebGL: ingen klode og intet mærke', !uden.d.querySelector('.vg-klode-ravne') && !brudt.d.querySelector('.vg-klode-ravne'));
   for (const x of [s, en, uden, brudt, ingen, vs, ang, fl]) x.w.close();
+}
+
+// ── V-OPDAT.1: »Søg efter opdatering« under Om. Kun på tryk; kommandoen er stubbet (ingen netværk). ──
+{
+  const UD = { nyeste: { tilstand: 'nyeste', ny: null, egen: '1.2.0' }, ny: { tilstand: 'ny', ny: '1.10.0', egen: '1.2.0' }, kunne: { tilstand: 'kunne_ikke', ny: null, egen: '1.2.0' } };
+  const stub = mere => ({ ...svar, siden_sidst: { ...svar.siden_sidst, vis: false }, aabn_udgivelse: null, ...mere });
+  const F = {
+    da: { knap: 'Søg efter opdatering', soeger: 'Søger …', nyeste: 'Du har den nyeste udgave (1.2.0).', ny: 'Version 1.10.0 er ude. Du har 1.2.0.', kunne: 'Kunne ikke søge efter opdateringer lige nu. Prøv igen senere, eller åbn udgivelsessiden.',
+      aabn: 'Åbn udgivelsen', aabnLabel: 'Åbn udgivelsessiden på GitHub i din browser', privat: 'Programmet spørger GitHub, hvilken udgave der er den nyeste. Det sker kun, når du trykker, og dit API Token sendes ikke.',
+      trin: ['Hent Huginn-Muninn-1.10.0.zip fra udgivelsessiden, og åbn den.', 'Luk programmet helt: vælg Afslut i menuen ved ravne-ikonet (eller ⌘Q).', 'Træk Huginn and Muninn til Programmer, og vælg Erstat.', 'Åbn programmet igen.'],
+      gammel: 'Den gamle udgave bliver erstattet. Din historik, dine indstillinger og dit API Token bliver, hvor de er.',
+      andre: ['Hent den nye udgave fra udgivelsessiden.'], andreNote: 'Udgivelsesteksten på siden siger, hvordan du installerer den.' },
+    en: { knap: 'Check for updates', soeger: 'Checking …', nyeste: 'You have the latest version (1.2.0).', ny: 'Version 1.10.0 is out. You have 1.2.0.', kunne: 'Could not check for updates right now. Try again later, or open the release page.',
+      aabn: 'Open the release', aabnLabel: 'Open the release page on GitHub in your browser', privat: 'The program asks GitHub which version is the latest. This happens only when you press the button, and your API Token is not sent.',
+      trin: ['Download Huginn-Muninn-1.10.0.zip from the release page, and open it.', 'Close the program completely: choose Quit in the menu at the raven icon (or ⌘Q).', 'Drag Huginn and Muninn to Applications, and choose Replace.', 'Open the program again.'],
+      gammel: 'The old version is replaced. Your history, your settings and your API Token stay where they are.',
+      andre: ['Download the new version from the release page.'], andreNote: 'The release notes on the page say how to install it.' },
+  };
+  const g = (x, id) => x.d.getElementById(id), n = (x, c) => x.kald.filter(k => k[0] === c).length;
+  const tryk = async x => { x.d.getElementById('om-knap').click(); await sov(10); g(x, 'opdat-knap').click(); await sov(30); };
+  const lister = x => [...g(x, 'opdat-trin').querySelectorAll('li')].map(li => li.textContent);
+  /* Intet kald, før der trykkes: ikke ved start, ikke når Om åbner, ikke når køen melder sig, og ikke efter en tid. */
+  const ro = side('#overblik', stub({ opdatering_soeg: UD.ny }), 'da', 'macos');
+  await sov(120); ro.emit('koe', { tilstand: 'faerdig' }); ro.emit('visning', 'om'); await sov(60);
+  tjek('V-OPDAT.1 intet kald til opdatering_soeg ved start, når Om åbner, eller af sig selv', n(ro, 'opdatering_soeg') === 0 && aaben(ro.d, 'om'), ro.kald.map(k => k[0]).join());
+  tjek('V-OPDAT.1 før tryk: knappen står under versionen, privatlivslinjen står, svaret er tomt og resten skjult', g(ro, 'opdat').previousElementSibling === g(ro, 'om-version') && g(ro, 'opdat-knap').textContent === F.da.knap && g(ro, 'opdat-privat').textContent === F.da.privat && g(ro, 'opdat-svar').textContent === '' && g(ro, 'opdat-mere').hidden);
+  /* Kun ét sted i webvisningen kalder kommandoen: klik-lytteren på knappen. */
+  const js = fs.readdirSync(path.join(repo, 'ui', 'assets')).filter(f => f.endsWith('.js')).map(f => [f, udenKommentarer(ui('assets/' + f))]);
+  const steder = js.flatMap(([f, k]) => [...k.matchAll(/opdatering_soeg/g)].map(() => f)), vi = udenKommentarer(ui('assets/visning-indstillinger.js'));
+  const lytter = vi.indexOf("opdatKnap.addEventListener('click', async () => {"), kaldet = vi.indexOf("invoke('opdatering_soeg')");
+  tjek('V-OPDAT.1 kun klik-lytteren på knappen kalder opdatering_soeg (én gang i al JS i ui/)', steder.join() === 'visning-indstillinger.js' && lytter > 0 && kaldet > lytter && kaldet - lytter < 400, steder.join());
+  tjek('V-OPDAT.1 webvisningen kender ingen adresse hos GitHub; den står kun i Rust', !js.some(([, k]) => /github\.com/i.test(k)) && !/github\.com/i.test(ui('index.html')));
+  ro.w.close();
+
+  for (const sprog of ['da', 'en']) {
+    const T = F[sprog];
+    /* Mens der søges: deaktiveret med "Søger …". Svaret står under knappen i en aria-live-region. */
+    let slip;
+    const x = side('#overblik', stub({ opdatering_soeg: () => new Promise(r => { slip = r; }) }), sprog, 'macos');
+    await sov(60);
+    x.d.getElementById('om-knap').click(); await sov(10); g(x, 'opdat-knap').click(); await sov(10);
+    tjek(`V-OPDAT.1 mens der søges: knappen er deaktiveret med »${T.soeger}« (${sprog})`, g(x, 'opdat-knap').disabled && g(x, 'opdat-knap').textContent === T.soeger && n(x, 'opdatering_soeg') === 1);
+    g(x, 'opdat-knap').click(); await sov(10);
+    tjek(`V-OPDAT.1 et tryk mere, mens der søges, kalder ikke igen (${sprog})`, n(x, 'opdatering_soeg') === 1);
+    slip(UD.nyeste); await sov(20);
+    const sv = g(x, 'opdat-svar');
+    tjek(`V-OPDAT.1 nyeste: »${T.nyeste}«, knappen virker igen, intet andet vises (${sprog})`, sv.textContent === T.nyeste && sv.classList.contains('ok') && !g(x, 'opdat-knap').disabled && g(x, 'opdat-knap').textContent === T.knap && g(x, 'opdat-mere').hidden, sv.textContent);
+    tjek(`V-OPDAT.1 svaret står i en aria-live="polite"-region lige under knappen og privatlivslinjen (${sprog})`, sv.getAttribute('aria-live') === 'polite' && sv.getAttribute('role') === 'status' && sv.previousElementSibling === g(x, 'opdat-privat') && g(x, 'opdat-privat').previousElementSibling.contains(g(x, 'opdat-knap')));
+    tjek(`V-OPDAT.1 privatlivslinjen står altid (${sprog})`, g(x, 'opdat-privat').textContent === T.privat && !g(x, 'opdat-privat').hidden);
+    x.w.close();
+
+    /* Ny version: nummeret, knappen til udgivelsen, de fire trin og linjen om den gamle udgave. */
+    const y = side('#overblik', stub({ opdatering_soeg: UD.ny }), sprog, 'macos');
+    await sov(60); await tryk(y);
+    tjek(`V-OPDAT.1 ny: »${T.ny}« (${sprog})`, g(y, 'opdat-svar').textContent === T.ny && !g(y, 'opdat-svar').classList.contains('advarsel'), g(y, 'opdat-svar').textContent);
+    tjek(`V-OPDAT.1 ny: knappen »${T.aabn}« er en rigtig knap med aria-label (${sprog})`, !g(y, 'opdat-mere').hidden && g(y, 'opdat-udgivelse').tagName === 'BUTTON' && g(y, 'opdat-udgivelse').type === 'button' && g(y, 'opdat-udgivelse').className === 'btn' && g(y, 'opdat-udgivelse').textContent === T.aabn && g(y, 'opdat-udgivelse').getAttribute('aria-label') === T.aabnLabel);
+    tjek(`V-OPDAT.1 ny: de fire trin i en nummereret liste med fed og kode (${sprog})`, g(y, 'opdat-trin').tagName === 'OL' && !g(y, 'opdat-trin').hidden && JSON.stringify(lister(y)) === JSON.stringify(T.trin) && g(y, 'opdat-trin').querySelector('li:first-child code')?.textContent === 'Huginn-Muninn-1.10.0.zip' && g(y, 'opdat-trin').querySelectorAll('strong').length === 3, JSON.stringify(lister(y)));
+    tjek(`V-OPDAT.1 ny: linjen om den gamle udgave (${sprog})`, g(y, 'opdat-gammel').textContent === T.gammel && !g(y, 'opdat-gammel').hidden);
+    g(y, 'opdat-udgivelse').click(); await sov(10);
+    const u = y.kald.filter(k => k[0] === 'aabn_udgivelse');
+    tjek(`V-OPDAT.1 »${T.aabn}« kalder aabn_udgivelse uden argumenter (adressen står kun i Rust) (${sprog})`, u.length === 1 && JSON.stringify(u[0][1]) === '{}', JSON.stringify(u));
+    tjek(`V-OPDAT.1 ingen style-attributter i Om efter svaret (${sprog})`, !g(y, 'opdat').querySelector('[style]') && !g(y, 'opdat').hasAttribute('style'));
+    /* Et nyt tryk tegner forfra: svaret fra før står ikke tilbage. */
+    y.w.close();
+
+    /* Kunne ikke: fejl fra kommandoen, et uventet svar eller ingen kommando. Knappen til udgivelsen står, trinene ikke. */
+    for (const [navn, u2] of [['kunne_ikke', UD.kunne], ['kommandoen fejler', () => { throw { kode: 'intern' }; }], ['skævt nummer', { tilstand: 'ny', ny: '<img src=x onerror=alert(1)>', egen: '1.2.0' }], ['skæv egen version', { tilstand: 'nyeste', ny: null, egen: 'x' }], ['ukendt tilstand', { tilstand: 'måske', ny: '9.9.9', egen: '1.2.0' }], ['null', null]]) {
+      const z = side('#overblik', stub({ opdatering_soeg: u2 }), sprog, 'macos');
+      await sov(60); await tryk(z);
+      tjek(`V-OPDAT.1 kunne ikke (${navn}): »${T.kunne}« med knappen til udgivelsen og uden trin (${sprog})`, g(z, 'opdat-svar').textContent === T.kunne && g(z, 'opdat-svar').classList.contains('advarsel') && !g(z, 'opdat-mere').hidden && g(z, 'opdat-trin').hidden && g(z, 'opdat-gammel').hidden && !g(z, 'opdat').querySelector('img') && !g(z, 'opdat-knap').disabled, g(z, 'opdat-svar').textContent);
+      z.w.close();
+    }
+
+    /* Uden for macOS: trin 1 og en henvisning til udgivelsesteksten i stedet for trin 2–4. */
+    const v = side('#overblik', stub({ opdatering_soeg: UD.ny }), sprog, 'windows');
+    await sov(60); await tryk(v);
+    tjek(`V-OPDAT.1 Windows: kun trin 1 og henvisningen til udgivelsesteksten (${sprog})`, g(v, 'opdat-svar').textContent === T.ny && JSON.stringify(lister(v)) === JSON.stringify(T.andre) && g(v, 'opdat-gammel').textContent === T.andreNote, JSON.stringify([lister(v), g(v, 'opdat-gammel').textContent]));
+    v.w.close();
+  }
+
+  /* da/en-paritet: samme nøgler, samme slags værdi og lige mange trin. */
+  const da = side('#overblik', stub({}), 'da'), en = side('#overblik', stub({}), 'en');
+  const nk = T => Object.keys(T).filter(k => k.startsWith('opdat')).sort();
+  const Tda = da.w.hmSprog.T, Ten = en.w.hmSprog.T;
+  tjek('V-OPDAT.1 da/en-paritet: samme opdat-nøgler, samme slags værdi og lige mange trin', nk(Tda).length === 12 && nk(Tda).join() === nk(Ten).join() && nk(Tda).every(k => typeof Tda[k] === typeof Ten[k] && Array.isArray(Tda[k]) === Array.isArray(Ten[k]) && (!Array.isArray(Tda[k]) || Tda[k].length === Ten[k].length)) && Tda.opdatTrinMac.length === 4, nk(Tda).join());
+  da.w.close(); en.w.close();
+
+  /* Rettigheder, CSP og at teksterne om privatliv er sande. */
+  const conf = JSON.parse(fs.readFileSync(path.join(repo, 'src-tauri', 'tauri.conf.json'), 'utf8')), cap = JSON.parse(fs.readFileSync(path.join(repo, 'src-tauri', 'capabilities', 'default.json'), 'utf8'));
+  const lib = fs.readFileSync(path.join(repo, 'src-tauri', 'src', 'lib.rs'), 'utf8'), bygge = fs.readFileSync(path.join(repo, 'src-tauri', 'build.rs'), 'utf8'), opd = fs.readFileSync(path.join(repo, 'src-tauri', 'src', 'opdatering.rs'), 'utf8');
+  tjek('V-OPDAT.1 CSP er uændret: siden taler kun med programmet selv', conf.app.security.csp === "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'" && !/github/i.test(JSON.stringify(conf.app.security)), conf.app.security.csp);
+  tjek('V-OPDAT.1 de to kommandoer har hver sin allow- og er registreret; ingen http-, shell- eller opener-rettighed', ['opdatering_soeg', 'aabn_udgivelse'].every(c => cap.permissions.includes('allow-' + c.replace(/_/g, '-')) && bygge.includes(`"${c}",`) && new RegExp(`generate_handler![\\s\\S]*${c}`).test(lib)) && !cap.permissions.some(p => /^(http|shell|opener|updater):/.test(p)));
+  tjek('V-OPDAT.1 adresserne hos GitHub står kun i opdatering.rs, og den faste udgivelsesside er den, der åbnes', opd.includes('"https://api.github.com/repos/wi24rd-com/huginn-muninn/releases/latest"') && opd.includes('"https://github.com/wi24rd-com/huginn-muninn/releases/latest"') && !lib.includes('github.com') && /aabn_i_browser\(opdatering::UDGIVELSEN\)/.test(lib));
+  const fil = p => fs.readFileSync(path.join(repo, p), 'utf8');
+  const rd = fil('README.da.md'), re = fil('README.md'), m85 = fil('docs/manual/da/85-opdatering.md'), e85 = fil('docs/manual/en/85-opdatering.md'), m10 = fil('docs/manual/da/10-foer-du-starter.md'), e10 = fil('docs/manual/en/10-foer-du-starter.md');
+  tjek('V-OPDAT.1 README siger ikke længere "intet tjek for opdateringer" eller "én vært" uden forbeholdet, og nævner knappen og opdatering.rs (begge sprog)', !/intet tjek for opdateringer\./.test(rd) && !/no update check\./.test(re) && !/til én vært/.test(rd) && !/to one host only/.test(re) && !/den eneste adresse i koden/.test(rd) && !/the only address in the code/.test(re) && rd.includes('**Søg efter opdatering**') && re.includes('**Check for updates**') && rd.includes('src-tauri/src/opdatering.rs') && re.includes('src-tauri/src/opdatering.rs') && rd.includes('`api.github.com`') && re.includes('`api.github.com`'));
+  tjek('V-OPDAT.1 vejledningen: Opdatering har ikke længere "ingen indbygget opdatering" eller "planlagt", og knappen er første trin (begge sprog)', !/ingen indbygget opdatering|er planlagt\./.test(m85) && !/no built-in updater|are planned\./.test(e85) && /ikke planlagt/.test(m85) && /not planned/.test(e85) && /\n1\. Tryk på \*\*i\*\*[^\n]*\*\*Søg efter opdatering\*\*/.test(m85) && /\n1\. Press \*\*i\*\*[^\n]*\*\*Check for updates\*\*/.test(e85));
+  tjek('V-OPDAT.1 vejledningen: Før du starter nævner GitHub på knap (begge sprog)', /`api\.cloudflare\.com`, og med GitHub, når du selv trykker \*\*Søg efter opdatering\*\*/.test(m10) && /`api\.cloudflare\.com`, and to GitHub when you press \*\*Check for updates\*\*/.test(e10));
+  /* Trinene i programmet og i vejledningen har samme ord ({ny} er <version> i vejledningen). */
+  const somVejledning = t => t.replace('{ny}', '<version>');
+  tjek('V-OPDAT.1 trinene og linjen om den gamle udgave står med samme ord i programmet og i 85-opdatering.md (begge sprog)', [[Tda, m85], [Ten, e85]].every(([T, m]) => T.opdatTrinMac.every(t => m.includes(somVejledning(t))) && m.includes(T.opdatGammel)), [Tda, Ten].map(T => T.opdatTrinMac.filter(t => !(T === Tda ? m85 : e85).includes(somVejledning(t)))).flat().join(' | '));
 }
 
 console.log(`\n${ok} bestået, ${fejl} fejlet`);

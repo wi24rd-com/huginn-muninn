@@ -6,7 +6,7 @@
      Forbindelse(r) (V-KONTI.1): én forbindelse = ét API Token og et navn; Tilføj, Skift, Omdøb og Glem pr. forbindelse.
    · dialogen Domæner (Overblik › Vælg domæner, og alle gamle veje med afsnit=domaener): valget pr. domæne. "Giv besked" pr. valgt domæne er sin egen
      dialog bag klokken i båndet (Overblik › Notifikationer). Ingen valgte er en normal tilstand, så der er ingen bekræftelse. Samme del står i guidens trin 3.
-   · dialogen Om bag #om-knap og programmenuens Om.
+   · dialogen Om bag #om-knap og programmenuens Om, med »Søg efter opdatering« (V-OPDAT.1: kun på tryk).
    · guiden (kittets Kit.guide i en dialog): Velkommen, Dit API Token, Dine domæner, Besked. Den åbner af sig selv, første gang
      programmet står uden API Token, og fra "Vis guiden igen"; at den er vist, huskes i localStorage (hm-guide). "Næste" på
      trin 2 er spærret, til et API Token er gemt og virker.
@@ -457,6 +457,39 @@
   }
   $('om-vejledning').setAttribute('aria-label', T.vejledningLabel);
   $('om-vejledning').addEventListener('click', () => R.aabnVejledning());
+  /* Søg efter opdatering (V-OPDAT.1): kun på tryk. Rust spørger GitHub (opdatering_soeg) uden API Token og svarer kun med et versionsnummer;
+     programmet henter og installerer intet. Ingen tekst og ingen adresse fra svaret vises: »Åbn udgivelsen« åbner altid den faste side (aabn_udgivelse).
+     Trinene er skrevet til macOS (R.mac); andre steder står kun trin 1 og en henvisning til udgivelsesteksten. **ord** er fed, `ord` er kode. */
+  const opdatKnap = $('opdat-knap'), opdatSvar = $('opdat-svar'), opdatMere = $('opdat-mere'), opdatTrin = $('opdat-trin'), opdatGammel = $('opdat-gammel');
+  const VERSION = /^\d{1,9}\.\d{1,9}\.\d{1,9}$/;
+  const formateret = t => t.split(/(\*\*[^*]+\*\*|`[^`]+`)/).filter(Boolean).map(x => (x.startsWith('**') ? el('strong', { textContent: x.slice(2, -2) }) : x.startsWith('`') ? el('code', { textContent: x.slice(1, -1) }) : document.createTextNode(x)));
+  function visOpdat(s) {
+    const v = s && VERSION.test(s.egen) ? s.egen : '';
+    opdatTrin.replaceChildren();
+    opdatTrin.hidden = true; opdatGammel.hidden = true; opdatMere.hidden = true;
+    if (s && v && s.tilstand === 'nyeste') { status(opdatSvar, fmt(T.opdatNyeste, { v }), 'ok'); return; }
+    if (s && v && s.tilstand === 'ny' && VERSION.test(s.ny)) {
+      status(opdatSvar, fmt(T.opdatNy, { ny: s.ny, v }));
+      opdatTrin.append(...(R.mac ? T.opdatTrinMac : T.opdatTrinAndre).map(t => el('li', {}, ...formateret(fmt(t, { ny: s.ny })))));
+      opdatGammel.textContent = R.mac ? T.opdatGammel : T.opdatAndreNote;
+      opdatTrin.hidden = false; opdatGammel.hidden = false; opdatMere.hidden = false;
+      return;
+    }
+    status(opdatSvar, T.opdatKunneIkke, 'advarsel');
+    opdatMere.hidden = false;
+  }
+  opdatKnap.addEventListener('click', async () => {
+    if (opdatKnap.disabled) return;
+    opdatKnap.disabled = true; opdatKnap.textContent = T.opdatSoeger;
+    status(opdatSvar, ''); opdatMere.hidden = true;
+    let s = null;
+    try { s = await invoke('opdatering_soeg'); } catch (e) { /* kunne ikke tjekke */ }
+    const fokusTabt = !document.activeElement || document.activeElement === document.body;
+    opdatKnap.disabled = false; opdatKnap.textContent = T.opdatKnap;
+    visOpdat(s);
+    if (fokusTabt) opdatKnap.focus();
+  });
+  $('opdat-udgivelse').addEventListener('click', () => { invoke('aabn_udgivelse').catch(() => { }); });
   if (KILDEKODE) { $('om-kilde').textContent = fmt(T.omKilde, { url: KILDEKODE }); $('om-kilde').hidden = false; }
   // data-t, så sprog.js' anvend() ikke skriver den almene tekst tilbage.
   if (R.mac) { for (const [id, k] of [['forb-note', 'forbNoteMac'], ['data-hist-note', 'dataHistNoteMac'], ['nulstil-note', 'nulstilNoteMac']]) { $(id).dataset.t = k; $(id).textContent = T[k]; } }

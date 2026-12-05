@@ -1,14 +1,18 @@
 # Updating
 
-> **Status today:** The program has no built-in updater yet. It does not check for new versions by itself and fetches nothing from Wi24rd. Automatic updates from a public repository, where everything downloaded is signed and checked, are planned.
+> **Status today:** The program can check for a new version when you press **Check for updates** under **i** (About). It asks GitHub which version is the latest. This happens only when you press the button, and your API Token is not sent. The program does not download or install anything itself, and it never looks for new versions by itself. Automatic updates are not planned.
 
 ## How to update now
 
-1. Choose **Quit** in the menu at the raven icon (or ⌘Q while the window is open), so the program is closed completely.
-2. Download the new version, and replace **Huginn and Muninn** in your Applications folder.
-3. Open the program again.
+1. Press **i** at the top right (About), and choose **Check for updates**. If it says "Version … is out", choose **Open the release**: the release page opens in your browser.
+2. Download `Huginn-Muninn-<version>.zip` from the release page, and open it.
+3. Close the program completely: choose **Quit** in the menu at the raven icon (or ⌘Q).
+4. Drag **Huginn and Muninn** to Applications, and choose **Replace**.
+5. Open the program again.
 
-Your history, your settings and your API Token stay where they are. Replacing the application does not touch the database or the keychain.
+The old version is replaced. Your history, your settings and your API Token stay where they are. Replacing the application does not touch the database or the keychain.
+
+If it says "You have the latest version", there is nothing to do. If it says "Could not check for updates right now", there was no connection, or GitHub has had too many questions from your address in the last hour. Try again later, or choose **Open the release** and look for yourself.
 
 ## The database is upgraded on first start
 

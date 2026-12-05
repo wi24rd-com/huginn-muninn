@@ -9,7 +9,7 @@ Every finished day is kept on your computer. Cloudflare only keeps security even
 ## What the program does not do
 
 - It **never changes anything** at Cloudflare. The API Token can only read. If you want to block a robot or make a rule, you do it yourself in Cloudflare's dashboard.
-- It **sends nothing to Wi24rd**. There is no telemetry, no Wi24rd account and no server in between. The program talks only to `api.cloudflare.com`.
+- It **sends nothing to Wi24rd**. There is no telemetry, no Wi24rd account and no server in between. The program talks only to `api.cloudflare.com`, and to GitHub when you press **Check for updates** under About yourself.
 - It **neither fetches nor stores IP addresses**. Paths are stored without the query part, long codes are hidden, and user agents are only stored as a robot name.
 - It gives no guarantee that everything is caught. The figures are Cloudflare's figures, and Cloudflare may use samples over long periods, so figures can be approximate.
 
@@ -39,6 +39,6 @@ Some figures need more at Cloudflare: the figures for **Mail sent in your domain
 | The figures (the history) | An SQLite file in the program's data folder on your computer, see [Data and history](70-data.md) | Only you |
 | Your choices (domains, notifications, language) | The same database | Only you |
 | Notifications | Your own computer's notification service | Only you. No e-mail, no webhook, no server. |
-| Traffic leaving the computer | Only to `api.cloudflare.com` (and Cloudflare Radar for the country view) | Cloudflare |
+| Traffic leaving the computer | Only to `api.cloudflare.com` (and Cloudflare Radar for the country view), and to GitHub only when you press **Check for updates** (without your API Token) | Cloudflare, and GitHub when you press the button |
 
 Clicking a CVE number opens cve.org in your browser; the program itself fetches nothing from there.

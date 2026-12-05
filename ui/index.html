@@ -246,6 +246,16 @@
         <div class="om">
           <div>
             <p id="om-version"></p>
+            <div class="opdat" id="opdat">
+              <p class="opdat-plads"><button class="btn" type="button" id="opdat-knap" data-t="opdatKnap">Søg efter opdatering</button></p>
+              <p class="note opdat-privat" id="opdat-privat" data-t="opdatPrivat"></p>
+              <p class="r6-status" id="opdat-svar" role="status" aria-live="polite"></p>
+              <div class="opdat-mere" id="opdat-mere" hidden>
+                <p class="opdat-plads"><button class="btn" type="button" id="opdat-udgivelse" data-t="opdatAabn" data-t-aria="opdatAabnLabel">Åbn udgivelsen</button></p>
+                <ol class="opdat-trin" id="opdat-trin" hidden></ol>
+                <p class="note" id="opdat-gammel" hidden></p>
+              </div>
+            </div>
             <p data-t="omLinje"></p>
             <p data-t="om3"></p>
             <p data-t="om2"></p>

@@ -32,7 +32,7 @@ Not in scope: Cloudflare's own services and API (report those to Cloudflare), th
 
 ## How the app handles your data
 
-- The app sends requests only to `api.cloudflare.com`, with an API Token you create yourself. The token is stored in the operating system's keychain.
+- The app sends requests only to `api.cloudflare.com`, with an API Token you create yourself. The token is stored in the operating system's keychain. The one exception is **Check for updates** under About: only when you press it, the app asks GitHub (`api.github.com`) for the latest version, without the API Token, and reads nothing but the version number.
 - Figures are kept in a local database on your computer. Nothing is sent to Wi24rd, and there is no telemetry.
 - The app only reads. Give the API Token read permissions only; the user guide lists [the permissions it needs](docs/manual/en/31-cloudflare.md).
 

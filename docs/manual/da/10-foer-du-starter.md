@@ -9,7 +9,7 @@ Hver færdig dag gemmes på din computer. Cloudflare gemmer kun sikkerhedshænde
 ## Hvad programmet ikke gør
 
 - Det **ændrer aldrig noget** hos Cloudflare. API Tokenet kan kun læse. Vil du blokere en robot eller lave en regel, gør du det selv i Cloudflares dashboard.
-- Det **sender intet til Wi24rd**. Der er ingen telemetri, ingen konto hos Wi24rd og ingen server imellem. Programmet taler kun med `api.cloudflare.com`.
+- Det **sender intet til Wi24rd**. Der er ingen telemetri, ingen konto hos Wi24rd og ingen server imellem. Programmet taler kun med `api.cloudflare.com`, og med GitHub, når du selv trykker **Søg efter opdatering** under Om.
 - Det **henter og gemmer ingen IP-adresser**. Stier gemmes uden forespørgselsdel, lange koder skjules, og brugeragenter gemmes kun som robotnavn.
 - Det giver ingen garanti for, at alt bliver opdaget. Tallene er Cloudflares tal, og Cloudflare kan bruge stikprøver (sampling) over lange perioder, så tal kan være omtrentlige.
 
@@ -39,6 +39,6 @@ Nogle tal kræver mere hos Cloudflare: tallene for **Mails sendt i dit domænes 
 | Tallene (historikken) | En SQLite-fil i programmets datamappe på din computer, se [Data og historik](70-data.md) | Kun dig |
 | Dine valg (domæner, notifikationer, sprog) | Samme database | Kun dig |
 | Notifikationer | Din egen computers notifikationstjeneste | Kun dig. Ingen mail, ingen webhook, ingen server. |
-| Trafik ud af computeren | Kun til `api.cloudflare.com` (og Cloudflare Radar for landevisningen) | Cloudflare |
+| Trafik ud af computeren | Kun til `api.cloudflare.com` (og Cloudflare Radar for landevisningen), og til GitHub, kun når du trykker **Søg efter opdatering** (uden dit API Token) | Cloudflare, og GitHub på dit tryk |
 
 Et klik på et CVE-nummer åbner cve.org i din browser; programmet selv henter intet derfra.

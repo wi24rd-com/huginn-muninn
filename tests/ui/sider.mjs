@@ -425,3 +425,12 @@ SIDER.push(
   { id: 'hjaelp-genveje', navn: 'hjælpen rullet ned til genvejene', hash: 'overblik', aabn: ['#hjaelp-knap'], rul: '#hjaelp h3[data-t="genvejeH"]', rulTekst: true, rod: '#genveje', luk: '#hjaelp-luk' },
   { id: 'overblik-server', navn: 'Overblik med "Din server svarer ikke" og tidsrummet i Hvorfor (foldet ud)', hash: 'overblik', aabn: ['#overblik-rul .hv-mere'], rod: '#overblik-rul', ekstra: D_OV },
 );
+
+/* V-OPDAT.1: Om efter et tryk på »Søg efter opdatering«, i de tre tilstande (svaret fra kommandoen er stubbet; ingen netværk). Siderne hedder opdat-…;
+   HM_FOTO_SIDER='opdat-*' tager kun dem. Programmet i fotobogen er 1.2.0 (tauri.conf.json); den "nye" udgave er opdigtet. */
+const OPDAT = { hash: 'overblik', aabn: ['#om-knap', '#opdat-knap'], rul: '#opdat', rulTekst: true, rod: '#opdat', luk: '#om-luk' };
+SIDER.push(
+  { ...OPDAT, id: 'opdat-nyeste', navn: 'Om: Søg efter opdatering, nyeste haves', ekstra: { opdatering_soeg: { tilstand: 'nyeste', ny: null, egen: '1.2.0' } } },
+  { ...OPDAT, id: 'opdat-ny', navn: 'Om: Søg efter opdatering, ny version med trinene', ekstra: { opdatering_soeg: { tilstand: 'ny', ny: '1.3.0', egen: '1.2.0' }, aabn_udgivelse: null } },
+  { ...OPDAT, id: 'opdat-kunne-ikke', navn: 'Om: Søg efter opdatering, kunne ikke', ekstra: { opdatering_soeg: { tilstand: 'kunne_ikke', ny: null, egen: '1.2.0' }, aabn_udgivelse: null } },
+);

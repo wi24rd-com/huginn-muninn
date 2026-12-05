@@ -252,6 +252,11 @@ code { font-size: max(.9em, var(--font-size-xs)); } /* aldrig under 12 px, helle
 .om p { margin: 0 0 4px; color: var(--text-muted); font-size: var(--font-size-sm); }
 .om-kilde { -webkit-user-select: text; user-select: text; font-family: var(--font-mono); }
 .vejledning-plads { margin-top: 12px; }
+/* Søg efter opdatering under Om (V-OPDAT.1): kittets knap, svaret som .r6-status og trinene som hjælpens nummererede liste. */
+.opdat { margin: 12px 0 16px; }
+.om .opdat-plads { margin: 0 0 8px; }
+.om .opdat-privat { margin: 0 0 12px; }
+.opdat-trin { margin: 0 0 8px; padding-left: 20px; display: grid; gap: 4px; font-size: var(--font-size-sm); }
 .sp-indhold > div > .vejledning-plads { margin: 0 0 12px; }
 .hm-form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; max-width: 46rem; margin: 6px 0 4px; }
 .hm-form label { flex: 1 1 22rem; display: grid; gap: 4px; font-weight: 600; }

@@ -1,14 +1,18 @@
 # Opdatering
 
-> **Status i dag:** Programmet har ingen indbygget opdatering endnu. Det tjekker ikke selv efter nye udgaver og henter intet fra Wi24rd. Automatisk opdatering fra et offentligt repo, hvor alt, der hentes, signeres og tjekkes, er planlagt.
+> **Status i dag:** Programmet kan søge efter en ny udgave, når du trykker **Søg efter opdatering** under **i** (Om). Det spørger GitHub, hvilken udgave der er den nyeste. Det sker kun, når du trykker, og dit API Token sendes ikke. Programmet henter og installerer ikke selv noget, og det leder aldrig selv efter nye udgaver. Automatisk opdatering er ikke planlagt.
 
 ## Sådan opdaterer du nu
 
-1. Vælg **Afslut** i menuen ved ravne-ikonet (eller ⌘Q, mens vinduet er åbent), så programmet er lukket helt.
-2. Hent den nye udgave, og erstat **Huginn and Muninn** i din Programmer-mappe.
-3. Åbn programmet igen.
+1. Tryk på **i** øverst til højre (Om), og vælg **Søg efter opdatering**. Står der "Version … er ude", så vælg **Åbn udgivelsen**: udgivelsessiden åbner i din browser.
+2. Hent `Huginn-Muninn-<version>.zip` fra udgivelsessiden, og åbn den.
+3. Luk programmet helt: vælg **Afslut** i menuen ved ravne-ikonet (eller ⌘Q).
+4. Træk **Huginn and Muninn** til Programmer, og vælg **Erstat**.
+5. Åbn programmet igen.
 
-Din historik, dine indstillinger og dit API Token bliver, hvor de er. Selve udskiftningen rører hverken databasen eller nøgleringen.
+Den gamle udgave bliver erstattet. Din historik, dine indstillinger og dit API Token bliver, hvor de er. Selve udskiftningen rører hverken databasen eller nøgleringen.
+
+Står der "Du har den nyeste udgave", er der intet at gøre. Står der "Kunne ikke søge efter opdateringer lige nu", var der ingen forbindelse, eller GitHub har fået for mange spørgsmål fra din adresse den seneste time. Prøv igen senere, eller vælg **Åbn udgivelsen** og se selv.
 
 ## Databasen opgraderes ved første start
 

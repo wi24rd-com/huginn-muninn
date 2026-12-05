@@ -53,6 +53,8 @@ const KOMMANDOER: &[&str] = &[
     "teknologi_nulstil",
     "aabn_api_token",
     "aabn_vejledning",
+    "opdatering_soeg",
+    "aabn_udgivelse",
     "land_visning",
     "radar_opdater",
     "aabn_radar",

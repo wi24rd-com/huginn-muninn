@@ -4,9 +4,17 @@ Posterne står efter dato, nyeste først.
 
 ## [Unreleased]
 
-## [1.2.0] — 2026-12-04
+## [1.2.0] — 2026-12-05
 
-Tredje udgave til macOS: kortet som jordklode med zoom under Angreb og Besøgende; den lokale database er uændret (skema 21), og der er stadig kun en udgave til macOS.
+Tredje udgave til macOS: kortet som jordklode med zoom under Angreb og Besøgende, og knappen »Søg efter opdatering« under Om; den lokale database er uændret (skema 21), og der er stadig kun en udgave til macOS.
+
+### 2026-12-05 — Om: Søg efter opdatering
+#### Tilføjet
+- **Knappen »Søg efter opdatering« under Om (knappen i), under versionen.** Programmet spørger GitHub, hvilken udgave der er den nyeste, og kun når brugeren trykker: aldrig ved start, i baggrunden, i den daglige kørsel eller fra menulinjen. Svaret står under knappen: »Du har den nyeste udgave«, »Version … er ude« med fire trin (hent zip-filen, luk programmet helt, træk det til Programmer og vælg Erstat, åbn det igen) og linjen om, at historik, indstillinger og API Token bliver, hvor de er, eller »Kunne ikke søge efter opdateringer lige nu« med knappen til udgivelsessiden. Er programmet nyere end den udgivne udgave, er det »den nyeste«. Under knappen står altid, at kun GitHub spørges, kun på tryk, og at API Tokenet ikke sendes.
+- **Kaldet har sin egen klient i Rust (`src-tauri/src/opdatering.rs`)**, bygget uden noget fra Cloudflare-klienten: ingen Authorization-header, ingen cookies, ingen omdirigeringer, kun HTTPS, 10 sekunders tidsgrænse og højst 256 KB svar, én fast adresse til GitHubs API for den nyeste udgivelse og User-Agent `huginn-muninn` uden version. Af svaret læses kun versionsnummeret (tre tal, evt. med `v` foran), og versionerne sammenlignes som tal (1.10.0 er nyere end 1.9.0); alt andet, også grænsen for anonyme kald, er »kunne ikke«. Ingen tekst og ingen adresse fra svaret vises eller åbnes: »Åbn udgivelsen« åbner altid den faste udgivelsesside på github.com i browseren. Programmet henter og installerer intet.
+- To nye kommandoer med hver sin rettighed: `opdatering_soeg` (tjekket) og `aabn_udgivelse` (udgivelsessiden i browseren). Vinduets content security policy er uændret; webvisningen får ingen netværksadgang.
+#### Ændret
+- **Teksterne om privatliv er sande igen:** README (begge sprog), SECURITY.md og vejledningen (Opdatering, Før du starter, Indstillinger) siger nu, at programmet taler med Cloudflare og, kun når brugeren trykker »Søg efter opdatering«, med GitHub. Vejledningens Opdatering har knappen som første trin, og automatisk opdatering er ikke længere planlagt.
 
 ### 2026-12-03 — Angreb: kortet som jordklode
 #### Tilføjet

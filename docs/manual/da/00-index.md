@@ -2,7 +2,7 @@
 
 *for Cloudflare®*
 
-Huginn and Muninn er et program til din egen computer, der viser, hvad der faktisk sker mod **dine egne** Cloudflare-domæner: angreb, robotter og login-forsøg, samlet på én skærm og forklaret i klart sprog. Programmet taler kun med Cloudflare med et API Token, der kun kan læse, og gemmer tallene på din computer, så historikken rækker længere end Cloudflares måned.
+Huginn and Muninn er et program til din egen computer, der viser, hvad der faktisk sker mod **dine egne** Cloudflare-domæner: angreb, robotter og login-forsøg, samlet på én skærm og forklaret i klart sprog. Programmet taler med Cloudflare med et API Token, der kun kan læse, og gemmer tallene på din computer, så historikken rækker længere end Cloudflares måned.
 
 - **Huginn (tanke)** er det, der sker nu: angrebene, hvad der blev stoppet og hvordan.
 - **Muninn (hukommelse)** er det, der er sket: hver færdig dag gemmes lokalt.

@@ -165,4 +165,4 @@ Open the dialog with the **i** button next to the gear (**About Huginn and Munin
 ![The dialog About](../img/om-dialog--light-en-1200x860.webp)
 *The dialog opens with the name and **What to expect**. The version, the licence and the button to this guide are further down.*
 
-The version, the line "Apache-2.0 licence · No telemetry · Nothing is sent to Wi24rd", fonts and map data (Inter and JetBrains Mono under the SIL Open Font License 1.1; world-countries under ODbL and Natural Earth, public domain), the trademark line about Cloudflare and the button **Open the guide**, which opens the guide in your browser.
+The version, the line "Apache-2.0 licence · No telemetry · Nothing is sent to Wi24rd", fonts and map data (Inter and JetBrains Mono under the SIL Open Font License 1.1; world-countries under ODbL and Natural Earth, public domain), the trademark line about Cloudflare and the button **Open the guide**, which opens the guide in your browser. Below the version is the button **Check for updates**; see [Updating](85-opdatering.md).

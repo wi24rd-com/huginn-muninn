@@ -18,6 +18,7 @@ mod huller;
 mod koe;
 mod login;
 mod notify;
+mod opdatering;
 mod overblik;
 mod programmenu;
 mod radar;
@@ -2276,6 +2277,22 @@ async fn aabn_vejledning(sprog: String) -> Svar<()> {
         .map_err(|_| Fejl::Intern)
 }
 
+/// Om › »Søg efter opdatering« (V-OPDAT.1): spørger GitHub om den nyeste udgave, kun når brugeren trykker. Det eneste sted, tjekket kaldes
+/// (`opdatering`-modulet tester det). Uden API Token og uden noget fra Cloudflare-klienten; svaret er kun et versionsnummer.
+#[tauri::command]
+async fn opdatering_soeg() -> opdatering::Udfald {
+    opdatering::soeg().await
+}
+
+/// »Åbn udgivelsen« under Om: GitHubs side for den nyeste udgivelse i brugerens browser. Fast adresse; aldrig en adresse fra svaret.
+#[tauri::command]
+async fn aabn_udgivelse() -> Svar<()> {
+    tauri::async_runtime::spawn_blocking(|| aabn_i_browser(opdatering::UDGIVELSEN))
+        .await
+        .map_err(|_| Fejl::Intern)?
+        .map_err(|_| Fejl::Intern)
+}
+
 /// Webvisningen må kun vise appens egne sider: Tauris egen protokol, og under `tauri dev` den indbyggede dev-server.
 fn tilladt_adresse(url: &Url) -> bool {
     let app = matches!(
@@ -2450,6 +2467,8 @@ pub fn run() {
             vurdering,
             aabn_api_token,
             aabn_vejledning,
+            opdatering_soeg,
+            aabn_udgivelse,
             land_visning,
             radar_opdater,
             aabn_radar,
