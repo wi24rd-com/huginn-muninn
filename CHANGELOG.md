@@ -4,6 +4,10 @@ Posterne står efter dato, nyeste først.
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-12-04
+
+Tredje udgave til macOS: kortet som jordklode med zoom under Angreb og Besøgende; den lokale database er uændret (skema 21), og der er stadig kun en udgave til macOS.
+
 ### 2026-12-03 — Angreb: kortet som jordklode
 #### Tilføjet
 - **Kortet under Angreb har fået en tredje knap, Klode, ved siden af Verden og Europa.** Kloden viser de samme lande, datacentre og buer som det flade kort (land → datacentret, der stoppede angrebet) på en jordklode i 3D, som man drejer ved at trække i den. Ingen ny data: stederne er Cloudflares egne (landekode og datacenter pr. hændelse), og programmet henter, gemmer eller slår stadig aldrig IP-adresser op. Tegningen er egen WebGL i `ui/assets/vg-klode.js` uden bibliotek og uden netværk; landmasken og 311 datacentres koordinater står i filen (Natural Earth og Cloudflares egen liste, se THIRD_PARTY_LICENSES.md).

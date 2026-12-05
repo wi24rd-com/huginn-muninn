@@ -10,7 +10,7 @@
 [![Licens: Apache-2.0](https://img.shields.io/badge/licens-Apache--2.0-blue)](LICENSE)
 ![macOS på Apple silicon](https://img.shields.io/badge/macOS-Apple%20silicon-lightgrey)
 
-### [⬇ Hent Huginn and Muninn 1.1.0 til macOS](https://github.com/wi24rd-com/huginn-muninn/releases/latest)
+### [⬇ Hent Huginn and Muninn 1.2.0 til macOS](https://github.com/wi24rd-com/huginn-muninn/releases/latest)
 Signeret og notariseret af Apple · Apple silicon · macOS 11 eller nyere · åbn zip-filen, og træk programmet til Programmer
 
 **Windows:** ikke udgivet endnu. En Windows-udgave er på vej.
@@ -69,9 +69,9 @@ Et skrivebordsprogram (Tauri), der viser, hvad der faktisk sker mod **dine egne*
 Alle visninger, indstillinger og notifikationer er beskrevet i [brugervejledningen](docs/manual/da/00-index.md).
 
 ## Installation og krav
-Hent `Huginn-Muninn-1.1.0.zip` under [Releases](https://github.com/wi24rd-com/huginn-muninn/releases/latest), åbn den, og træk **Huginn and Muninn** til din Programmer-mappe.
+Hent `Huginn-Muninn-1.2.0.zip` under [Releases](https://github.com/wi24rd-com/huginn-muninn/releases/latest), åbn den, og træk **Huginn and Muninn** til din Programmer-mappe.
 
-- **Mac:** macOS 11 eller nyere og en Mac med Apple silicon. Version 1.1.0 er signeret med Developer ID og notariseret af Apple. Windows-udgaven er ikke udgivet endnu, og der findes ingen Linux-udgave.
+- **Mac:** macOS 11 eller nyere og en Mac med Apple silicon. Version 1.2.0 er signeret med Developer ID og notariseret af Apple. Windows-udgaven er ikke udgivet endnu, og der findes ingen Linux-udgave.
 - **Cloudflare:** en konto med mindst ét domæne, på enhver plan, også Free, og et API Token med de to læserettigheder.
 
 Se [Installation](docs/manual/da/20-installation.md) og [Afinstallation](docs/manual/da/90-afinstallation.md).
@@ -81,7 +81,7 @@ Du kan tjekke, at den fil, du har hentet, er den, der blev udgivet, og at progra
 
 **1. Zip-filens kontrolsum**
 ```
-shasum -a 256 ~/Downloads/Huginn-Muninn-1.1.0.zip
+shasum -a 256 ~/Downloads/Huginn-Muninn-1.2.0.zip
 ```
 Linjen skal begynde med den SHA-256, der står i [udgivelsesteksten](https://github.com/wi24rd-com/huginn-muninn/releases/latest). GitHub viser samme værdi ved filen under **Assets**. For 1.1.0 er den:
 ```

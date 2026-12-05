@@ -10,7 +10,7 @@
 [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
 ![macOS on Apple silicon](https://img.shields.io/badge/macOS-Apple%20silicon-lightgrey)
 
-### [⬇ Download Huginn and Muninn 1.1.0 for macOS](https://github.com/wi24rd-com/huginn-muninn/releases/latest)
+### [⬇ Download Huginn and Muninn 1.2.0 for macOS](https://github.com/wi24rd-com/huginn-muninn/releases/latest)
 Signed and notarised by Apple · Apple silicon · macOS 11 or newer · open the zip and drag the app to Applications
 
 **Windows:** not released yet. A Windows version is on its way.
@@ -69,9 +69,9 @@ A desktop app (Tauri) that shows you what is actually happening against **your o
 Every view, setting and notification is described in the [user guide](docs/manual/en/00-index.md).
 
 ## Install and requirements
-Download `Huginn-Muninn-1.1.0.zip` from [Releases](https://github.com/wi24rd-com/huginn-muninn/releases/latest), open it, and drag **Huginn and Muninn** to your Applications folder.
+Download `Huginn-Muninn-1.2.0.zip` from [Releases](https://github.com/wi24rd-com/huginn-muninn/releases/latest), open it, and drag **Huginn and Muninn** to your Applications folder.
 
-- **Mac:** macOS 11 or newer and a Mac with Apple silicon. Version 1.1.0 is signed with Developer ID and notarised by Apple. The Windows version is not released yet, and there is no Linux version.
+- **Mac:** macOS 11 or newer and a Mac with Apple silicon. Version 1.2.0 is signed with Developer ID and notarised by Apple. The Windows version is not released yet, and there is no Linux version.
 - **Cloudflare:** an account with at least one domain, on any plan including Free, and an API Token with the two read permissions.
 
 See [Installation](docs/manual/en/20-installation.md) and [Uninstalling](docs/manual/en/90-afinstallation.md).
@@ -81,7 +81,7 @@ You can check that the file you downloaded is the one that was published, and th
 
 **1. The checksum of the zip file**
 ```
-shasum -a 256 ~/Downloads/Huginn-Muninn-1.1.0.zip
+shasum -a 256 ~/Downloads/Huginn-Muninn-1.2.0.zip
 ```
 The line must begin with the SHA-256 stated in the [release notes](https://github.com/wi24rd-com/huginn-muninn/releases/latest). GitHub shows the same value next to the file under **Assets**. For 1.1.0 it is:
 ```

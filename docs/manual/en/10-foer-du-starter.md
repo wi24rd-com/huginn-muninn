@@ -23,7 +23,7 @@ An IT company can create one API Token per customer that only sees the customer'
 
 | | |
 |---|---|
-| **Computer** | macOS 11 or newer on a Mac with Apple silicon. Version 1.1.0 is signed and notarised by Apple. The Windows version is not released yet, and there is no Linux version; see [Installation](20-installation.md). |
+| **Computer** | macOS 11 or newer on a Mac with Apple silicon. Version 1.2.0 is signed and notarised by Apple. The Windows version is not released yet, and there is no Linux version; see [Installation](20-installation.md). |
 | **Cloudflare** | A Cloudflare account with at least one domain (a zone). All plans, including Free, can be used. |
 | **Permissions** | An API Token with two required permissions that can only read: **Zone › Read** and **Analytics › Read**. One more permission is optional: **Account Security Center Insights › Read**, if you want to see Cloudflare's own findings under Attacks. The program asks for nothing more. |
 | **Internet** | The program fetches from Cloudflare while it runs. It only runs while the computer is on. |

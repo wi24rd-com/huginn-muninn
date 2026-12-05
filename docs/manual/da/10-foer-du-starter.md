@@ -23,7 +23,7 @@ Et IT-firma kan oprette ét API Token pr. kunde, der kun ser kundens domæne, og
 
 | | |
 |---|---|
-| **Computer** | macOS 11 eller nyere på en Mac med Apple silicon. Version 1.1.0 er signeret og notariseret af Apple. Windows-udgaven er ikke udgivet endnu, og der findes ingen Linux-udgave; se [Installation](20-installation.md). |
+| **Computer** | macOS 11 eller nyere på en Mac med Apple silicon. Version 1.2.0 er signeret og notariseret af Apple. Windows-udgaven er ikke udgivet endnu, og der findes ingen Linux-udgave; se [Installation](20-installation.md). |
 | **Cloudflare** | En Cloudflare-konto med mindst ét domæne (en zone). Alle planer, også Free, kan bruges. |
 | **Rettigheder** | Et API Token med to påkrævede rettigheder, der kun kan læse: **Zone › Read** og **Analytics › Read**. Én rettighed mere er valgfri: **Account Security Center Insights › Read**, hvis du vil se Cloudflares egne fund under Angreb. Programmet beder ikke om mere. |
 | **Internet** | Programmet henter fra Cloudflare, mens det kører. Det kører kun, når computeren er tændt. |

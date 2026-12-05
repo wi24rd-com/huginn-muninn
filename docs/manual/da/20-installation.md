@@ -1,12 +1,12 @@
 # Installation
 
-> **Status i dag:** Version 1.1.0 findes til macOS på en Mac med Apple silicon. Den er signeret og notariseret af Apple, og du kan selv kontrollere det, du har hentet. Der findes endnu ingen udgave til Windows eller Linux.
+> **Status i dag:** Version 1.2.0 findes til macOS på en Mac med Apple silicon. Den er signeret og notariseret af Apple, og du kan selv kontrollere det, du har hentet. Der findes endnu ingen udgave til Windows eller Linux.
 
 ## macOS
 
 Kræver macOS 11 eller nyere og en Mac med Apple silicon.
 
-1. Hent `Huginn-Muninn-1.1.0.zip` fra udgivelsen på GitHub.
+1. Hent `Huginn-Muninn-1.2.0.zip` fra udgivelsen på GitHub.
 2. Åbn zip-filen. Den pakker **Huginn and Muninn** ud.
 3. Træk **Huginn and Muninn** til din Programmer-mappe (`/Applications`).
 4. Åbn programmet.
@@ -21,7 +21,7 @@ Vil du selv se, at programmet er det ægte, så kør de fire kommandoer i Termin
 codesign --verify --deep --strict --verbose=2 "/Applications/Huginn and Muninn.app"
 codesign -dv "/Applications/Huginn and Muninn.app" 2>&1 | grep TeamIdentifier      # TeamIdentifier=5DAVNFA355
 spctl --assess --type execute --verbose "/Applications/Huginn and Muninn.app"      # accepted, source=Notarized Developer ID
-shasum -a 256 ~/Downloads/Huginn-Muninn-1.1.0.zip
+shasum -a 256 ~/Downloads/Huginn-Muninn-1.2.0.zip
 ```
 
 De første tre linjer kontrollerer Apples signatur og notarisering. Står der en SHA-256 i udgivelsens noter, skal den sidste linje give samme værdi. Appens navn har mellemrum, så stien skal stå i anførselstegn som ovenfor.

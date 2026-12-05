@@ -20,6 +20,8 @@ Bagefter kan version 1.0.0 ikke åbne databasen. Den siger "Den lokale database 
 
 **Vil du måske tilbage til 1.0.0?** Så tag en kopi af databasefilen `huginn-muninn.sqlite`, før du åbner den nye udgave første gang. Programmet skal være lukket, mens du kopierer. Hvor filen ligger, står i [Data og historik](70-data.md).
 
+Version 1.2.0 ændrer ikke databasen: den bruger samme skema (21) som 1.1.0.
+
 ## Hvis databasen er nyere end programmet
 
 Åbner du en ældre udgave af programmet efter at have kørt en nyere, siger programmet "Den lokale database er fra en nyere version af programmet". Så skal du tilbage til den nyere udgave; filen røres ikke.
